@@ -2,9 +2,14 @@
 .dock { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 5; display: flex; align-items: center; gap: 4px; padding: 6px;
   /* Vidrio esmerilado: tinte un punto más claro que el fondo (con paletas muy oscuras la superficie ≈ fondo),
      semitransparente para que se note el desenfoque, y blur fuerte para que lo de detrás no se lea */
-  border-radius: 18px; background: color-mix(in srgb, color-mix(in srgb, var(--surface) 86%, var(--text)) 72%, transparent);
+  border-radius: 18px;
+  /* Reflejo de luz arriba (lo que hace que se lea como vidrio aunque detrás solo haya fondo oscuro) + tinte claro al 45 %.
+     Desenfoque moderado: lo de detrás se ve como formas suaves, sin poder leerse */
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--text) 10%, transparent), color-mix(in srgb, var(--text) 2%, transparent) 60%),
+    color-mix(in srgb, color-mix(in srgb, var(--surface) 84%, var(--text)) 45%, transparent);
   border: 1px solid color-mix(in srgb, var(--text) 16%, transparent);
-  backdrop-filter: blur(24px) saturate(1.5); -webkit-backdrop-filter: blur(24px) saturate(1.5);
+  backdrop-filter: blur(14px) saturate(1.8); -webkit-backdrop-filter: blur(14px) saturate(1.8);
   box-shadow: inset 0 1px 0 color-mix(in srgb, var(--text) 8%, transparent), 0 18px 40px #0008; }
 /* Sin soporte de desenfoque: fondo casi opaco para que no se transparente */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
