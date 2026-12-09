@@ -26,6 +26,6 @@ export const contact: Contact = {
   ],
   cv: {
     href: { es: "/cv/olvin-ramos-cv-es.pdf", en: "/cv/olvin-ramos-cv-en.pdf" },
-    meta: { es: "PDF · 62 KB", en: "PDF · 61 KB" },
+    meta: { es: "PDF · 64 KB", en: "PDF · 62 KB" },
   },
 };
