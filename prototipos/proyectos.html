@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Proyectos — variantes</title>
+<script>document.documentElement.classList.add("js")</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  /* Mobile-first: estilos base para móvil, mejoras con min-width */
+  :root {
+    --bg: #06081A; --surface: #0E1233; --primary: #1A2463; --accent: #9B7FF5; --text: #E3E4F2; --muted: #8E93B8;
+    --line: color-mix(in srgb, var(--text) 10%, transparent);
+    --line-2: color-mix(in srgb, var(--text) 22%, transparent);
+    --sans: "Inter Tight", system-ui, sans-serif; --serif: "Instrument Serif", serif; --mono: "JetBrains Mono", ui-monospace, monospace;
+    --shell: calc(100% - 32px);
+    --ease: cubic-bezier(.16, .8, .25, 1);
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html { scroll-behavior: smooth; }
+  body { background: var(--bg); color: var(--text); font-family: var(--sans); -webkit-font-smoothing: antialiased; }
+  a { color: inherit; text-decoration: none; }
+  ul, ol { list-style: none; padding: 0; }
+  button { font: inherit; color: inherit; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .mono { font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); }
+  em.s { font-family: var(--serif); font-style: italic; font-weight: 400; letter-spacing: -.02em; color: var(--accent); font-size: 1.08em; }
+
+  .block { padding: 72px 0 140px; }
+  .inner { width: var(--shell); margin: 0 auto; }
+  .head { display: grid; gap: 12px; margin-bottom: 36px; }
+  h2 { font-size: clamp(34px, 7vw, 56px); font-weight: 500; letter-spacing: -.045em; line-height: 1.02; }
+  .head p { color: var(--muted); line-height: 1.7; max-width: 52ch; margin-top: 12px; }
+  .variant { display: none; } .variant.on { display: block; }
+  html:not(.js) .variant { display: block; }
+
+  /* Arte de relleno (en el sitio real será la captura del proyecto) */
+  .art { position: relative; overflow: hidden; border-radius: 12px; border: 1px solid var(--line); aspect-ratio: 16 / 10;
+    background: radial-gradient(70% 80% at 18% 12%, color-mix(in srgb, var(--a) 55%, transparent), transparent 70%),
+                radial-gradient(60% 70% at 92% 100%, color-mix(in srgb, var(--b) 50%, transparent), transparent 70%),
+                color-mix(in srgb, var(--surface) 85%, var(--bg)); }
+  .art .win { position: absolute; left: 12%; right: 12%; top: 16%; bottom: -6%; border-radius: 8px 8px 0 0; border: 1px solid var(--line-2);
+    background: color-mix(in srgb, var(--bg) 70%, transparent); transition: transform .6s var(--ease); }
+  .art .win::before { content: ""; position: absolute; left: 10px; top: 9px; width: 30px; height: 6px;
+    background: radial-gradient(circle 3px at 3px 3px, var(--line-2) 98%, transparent) 0 0 / 11px 6px repeat-x; }
+  .art .win i { position: absolute; left: 8%; height: 6px; border-radius: 3px; background: var(--line-2); }
+  .art .win i:nth-child(1) { top: 28%; width: 46%; height: 12px; background: color-mix(in srgb, var(--text) 40%, transparent); }
+  .art .win i:nth-child(2) { top: 44%; width: 62%; } .art .win i:nth-child(3) { top: 52%; width: 38%; }
+  .art .win i:nth-child(4) { top: 66%; width: 22%; height: 18px; border-radius: 5px; background: color-mix(in srgb, var(--a) 70%, transparent); }
+  .art.phone .win { left: 34%; right: 34%; top: 12%; bottom: -10%; border-radius: 16px 16px 0 0; }
+  .art.phone .win::before { left: 50%; transform: translateX(-50%); width: 22px; background: var(--line-2); height: 4px; border-radius: 2px; top: 8px; }
+  a:hover .art .win, a:focus-visible .art .win { transform: translateY(-4px); }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chips li { font-size: 12px; color: var(--muted); padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; }
+  .more { display: inline-flex; gap: 10px; align-items: center; font-size: 14px; font-weight: 500; border-bottom: 1px solid var(--line-2); padding-bottom: 4px; }
+  .more span { transition: transform .2s; } a:hover .more span, .more:hover span { transform: translateX(3px); }
+  .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; border-top: 1px solid var(--line); padding-top: 16px; }
+  .metrics b { display: block; font-size: 26px; font-weight: 500; letter-spacing: -.03em; }
+  .metrics span { font-size: 12px; color: var(--muted); }
+
+  /* ===== 1. Índice editorial ===== */
+  .filters { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 20px; align-items: center; }
+  .filters button { padding: 7px 14px; border-radius: 999px; border: 1px solid var(--line); background: transparent; cursor: pointer; font-size: 13px; color: var(--muted); transition: .2s; }
+  .filters button:hover { color: var(--text); border-color: var(--line-2); }
+  .filters button[aria-pressed="true"] { background: var(--text); color: var(--bg); border-color: var(--text); }
+  .filters .count { margin-left: auto; }
+  .idx { border-top: 1px solid var(--line); }
+  .idx li { border-bottom: 1px solid var(--line); }
+  .idx li[hidden] { display: none; }
+  .row { display: grid; grid-template-columns: 96px 1fr; gap: 6px 16px; padding: 18px 0; align-items: center; }
+  .row .thumb { grid-row: span 3; }
+  .row .thumb .art { border-radius: 8px; }
+  .row .t { font-size: 20px; font-weight: 500; letter-spacing: -.02em; }
+  .row .r, .row .s { font-size: 13px; color: var(--muted); }
+  .row .n, .row .y { display: none; }
+  .peek { display: none; }
+
+  /* ===== 2. Caso destacado ===== */
+  .feat { display: grid; gap: 24px; padding-bottom: 48px; border-bottom: 1px solid var(--line); margin-bottom: 40px; }
+  .feat .k { color: var(--accent); }
+  .feat h3 { font-size: clamp(28px, 5vw, 44px); font-weight: 500; letter-spacing: -.04em; line-height: 1.05; margin: 10px 0 14px; }
+  .feat p { color: var(--muted); line-height: 1.7; max-width: 48ch; }
+  .feat .body { display: grid; gap: 22px; align-content: center; }
+  .cards { display: grid; gap: 36px; }
+  .card h3 { font-size: 19px; font-weight: 500; letter-spacing: -.02em; margin-top: 16px; }
+  .card .meta { display: flex; justify-content: space-between; gap: 12px; color: var(--muted); font-size: 14px; margin-top: 6px; }
+
+  /* ===== 3. Carrete horizontal ===== */
+  .reel-bar { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
+  .reel-bar .pos { margin-right: auto; }
+  .reel-bar button { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line-2); background: transparent; cursor: pointer; transition: .2s; }
+  .reel-bar button:hover { background: color-mix(in srgb, var(--text) 8%, transparent); }
+  .reel-bar button:disabled { opacity: .35; cursor: default; }
+  .reel { display: flex; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-left: 16px; padding: 0 16px 20px; scrollbar-width: none; overscroll-behavior-x: contain; }
+  .reel::-webkit-scrollbar { display: none; }
+  .reel li { flex: 0 0 84%; scroll-snap-align: start; }
+  .reel .art { aspect-ratio: 4 / 5; }
+  .reel h3 { font-size: 20px; font-weight: 500; letter-spacing: -.02em; margin-top: 16px; }
+  .reel p { color: var(--muted); font-size: 14px; margin-top: 6px; line-height: 1.6; }
+  .reel .row2 { display: flex; justify-content: space-between; gap: 12px; margin-top: 8px; }
+  .track { height: 1px; background: var(--line); margin: 8px 16px 0; position: relative; }
+  .track i { position: absolute; left: 0; top: -1px; height: 3px; width: 100%; transform-origin: left; transform: scaleX(var(--p, .2)); background: var(--text); border-radius: 2px; }
+
+  /* ===== 4. Escenario fijo (sticky) ===== */
+  .split .stage { display: none; }
+  .split article { padding: 28px 0 40px; border-top: 1px solid var(--line); display: grid; gap: 16px; }
+  .split article .n { font-family: var(--mono); color: var(--accent); font-size: 12px; }
+  .split article h3 { font-size: clamp(28px, 5vw, 40px); font-weight: 500; letter-spacing: -.04em; line-height: 1.05; }
+  .split article p { color: var(--muted); line-height: 1.7; max-width: 46ch; }
+
+  /* ===== 5. Bento ===== */
+  .bento { display: grid; gap: 12px; }
+  .tile { position: relative; border-radius: 16px; border: 1px solid var(--line); background: color-mix(in srgb, var(--surface) 55%, var(--bg)); padding: 16px; display: flex; flex-direction: column; gap: 14px; transition: border-color .2s; }
+  a.tile:hover { border-color: var(--line-2); }
+  .tile h3 { font-size: 18px; font-weight: 500; letter-spacing: -.02em; }
+  .tile .meta { display: flex; justify-content: space-between; gap: 10px; color: var(--muted); font-size: 13px; }
+  .tile.stat { justify-content: space-between; }
+  .tile.stat b { font-size: 44px; font-weight: 500; letter-spacing: -.04em; line-height: 1; }
+  .tile.stat .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .tile.stat span { display: block; color: var(--muted); font-size: 12px; margin-top: 6px; }
+  .tile.cta { background: var(--text); color: var(--bg); justify-content: space-between; min-height: 160px; }
+  .tile.cta h3 { font-size: 26px; letter-spacing: -.035em; }
+  .tile.cta h3 em { font-family: var(--serif); font-style: italic; font-weight: 400; }
+  .tile.cta .mono { color: color-mix(in srgb, var(--bg) 70%, var(--text)); }
+  .tile .art { border-radius: 10px; }
+
+  /* Selector de variante (solo para comparar) */
+  .switch { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 20; display: flex; gap: 4px; padding: 5px; max-width: calc(100% - 16px); overflow-x: auto;
+    border-radius: 14px; background: #0d0d10f0; border: 1px solid #2a2a30; font: 12px system-ui, sans-serif; scrollbar-width: none; }
+  .switch button { flex: none; background: transparent; color: #bbb; border: 0; border-radius: 10px; padding: 9px 12px; cursor: pointer; white-space: nowrap; }
+  .switch button[aria-pressed="true"] { background: #eee; color: #111; }
+  .topnote { width: var(--shell); margin: 0 auto; padding-top: 28px; display: flex; justify-content: space-between; gap: 12px; }
+
+  /* ---------- Tablet / escritorio ---------- */
+  @media (min-width: 860px) {
+    :root { --shell: min(1240px, calc(100% - 48px)); }
+    .block { padding: 120px 0 160px; }
+    .head { grid-template-columns: 220px 1fr; gap: 24px; align-items: baseline; margin-bottom: 56px; }
+
+    .row { grid-template-columns: 56px 1.4fr 1fr 1fr 64px; gap: 24px; padding: 26px 0; }
+    .row .n, .row .y { display: block; }
+    .row .y { text-align: right; }
+    .row .t { font-size: clamp(24px, 2.6vw, 34px); letter-spacing: -.035em; transition: transform .35s var(--ease), color .2s; }
+    .row .thumb { display: none; }
+    .idx:hover .row, .idx:focus-within .row { color: color-mix(in srgb, var(--text) 45%, transparent); }
+    .idx .row:hover, .idx .row:focus-visible { color: var(--text); }
+    .idx .row:hover .t, .idx .row:focus-visible .t { transform: translateX(10px); }
+    .idx:hover .row .r, .idx:hover .row .s { color: inherit; }
+    .peek { display: block; position: fixed; left: 0; top: 0; width: 360px; z-index: 10; pointer-events: none; opacity: 0;
+      transform: translate3d(var(--x, 0), var(--y, 0), 0); transition: opacity .25s; }
+    .peek.on { opacity: 1; }
+    .peek .art { box-shadow: 0 30px 60px #000a; }
+
+    .feat { grid-template-columns: 1.5fr 1fr; gap: 48px; }
+    .cards { grid-template-columns: repeat(2, 1fr); gap: 48px 24px; }
+
+    .reel { padding-left: calc((100% - var(--shell)) / 2); scroll-padding-left: calc((100% - var(--shell)) / 2); gap: 24px; }
+    .reel li { flex-basis: min(40vw, 520px); }
+    .track { width: var(--shell); margin: 8px auto 0; }
+
+    .split .inner.cols { display: grid; grid-template-columns: 1.2fr 1fr; gap: 64px; }
+    .split .stage { display: block; position: sticky; top: 14vh; height: 72vh; }
+    .split .stage .art { position: absolute; inset: 0; aspect-ratio: auto; opacity: 0; transition: opacity .5s var(--ease); }
+    .split .stage .art.on { opacity: 1; }
+    .split .stage .count { position: absolute; left: 18px; bottom: 16px; z-index: 2; color: var(--text); }
+    .split article { min-height: 72vh; align-content: center; padding: 0; border-top: 0; }
+    .split article .art { display: none; }
+
+    .bento { grid-template-columns: repeat(4, 1fr); grid-auto-rows: minmax(200px, auto); gap: 16px; }
+    .tile.big { grid-column: span 2; grid-row: span 2; }
+    .tile.wide { grid-column: span 2; }
+    .tile.big .art { flex: 1; aspect-ratio: auto; min-height: 280px; }
+    .tile.big h3 { font-size: 26px; letter-spacing: -.03em; }
+  }
+  @media (hover: none) { .peek { display: none !important; } }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { transition-duration: 0s !important; }
+  }
+</style>
+</head>
+<body>
+  <p class="topnote"><span class="mono">Prototipo · sección de proyectos</span><span class="mono" id="vname"></span></p>
+
+  <main>
+    <!-- 1. Índice editorial -->
+    <section class="block variant" id="v-index" aria-labelledby="h-index">
+      <div class="inner">
+        <div class="head"><p class="mono">01 — Proyectos</p><div><h2 id="h-index">Trabajo <em class="s">seleccionado</em></h2><p>Cada proyecto abre un caso con el problema, las decisiones y el resultado.</p></div></div>
+        <div class="filters" role="group" aria-label="Filtrar por tipo"></div>
+        <ol class="idx"></ol>
+        <p class="sr-only" aria-live="polite" id="idx-live"></p>
+      </div>
+      <div class="peek" aria-hidden="true"></div>
+    </section>
+
+    <!-- 2. Caso destacado + rejilla -->
+    <section class="block variant" id="v-feat" aria-labelledby="h-feat">
+      <div class="inner">
+        <div class="head"><p class="mono">01 — Proyectos</p><div><h2 id="h-feat">Trabajo <em class="s">seleccionado</em></h2></div></div>
+        <div class="slot-feat"></div>
+        <ul class="cards"></ul>
+      </div>
+    </section>
+
+    <!-- 3. Carrete horizontal -->
+    <section class="block variant" id="v-reel" aria-labelledby="h-reel">
+      <div class="inner">
+        <div class="head"><p class="mono">01 — Proyectos</p><div><h2 id="h-reel">Trabajo <em class="s">seleccionado</em></h2><p>Desliza en horizontal, en la misma dirección que el movimiento del hero.</p></div></div>
+        <div class="reel-bar">
+          <span class="mono pos" aria-live="polite"></span>
+          <button type="button" class="prev" aria-label="Proyecto anterior">←</button>
+          <button type="button" class="next" aria-label="Proyecto siguiente">→</button>
+        </div>
+      </div>
+      <ul class="reel" tabindex="0" aria-label="Proyectos, desplazable en horizontal"></ul>
+      <div class="track" aria-hidden="true"><i></i></div>
+    </section>
+
+    <!-- 4. Escenario fijo -->
+    <section class="block variant split" id="v-split" aria-labelledby="h-split">
+      <div class="inner">
+        <div class="head"><p class="mono">01 — Proyectos</p><div><h2 id="h-split">Trabajo <em class="s">seleccionado</em></h2></div></div>
+      </div>
+      <div class="inner cols">
+        <div class="stage" aria-hidden="true"></div>
+        <div class="list"></div>
+      </div>
+    </section>
+
+    <!-- 5. Bento -->
+    <section class="block variant" id="v-bento" aria-labelledby="h-bento">
+      <div class="inner">
+        <div class="head"><p class="mono">01 — Proyectos</p><div><h2 id="h-bento">Trabajo <em class="s">seleccionado</em></h2></div></div>
+        <div class="bento"></div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="switch" aria-label="Variantes de la sección (prototipo)"></nav>
+
+<script>
+  /* ---------- Datos (en Astro: src/data/projects.ts, tipado) ---------- */
+  const PROJECTS = [
+    { slug: "uno", title: "Proyecto uno", type: "Web", role: "Diseño y desarrollo", year: 2026, featured: true, art: "site", colors: ["#9B7FF5", "#2EA8E0"],
+      summary: "Rediseño de la web de una marca: arquitectura de contenido, sistema visual y sitio en Astro.",
+      stack: ["Astro", "TypeScript", "CSS"], metrics: [["+38%", "conversión"], ["0.9 s", "LCP"], ["100", "accesibilidad"]] },
+    { slug: "dos", title: "Proyecto dos", type: "App", role: "Frontend", year: 2025, art: "phone", colors: ["#26C2AE", "#1A2463"],
+      summary: "App para reservar y gestionar citas, con flujos cortos y estados claros.",
+      stack: ["React", "Node"], metrics: [["4.8", "valoración"], ["−40%", "pasos"], ["12k", "usuarios"]] },
+    { slug: "tres", title: "Proyecto tres", type: "Sistema", role: "Sistema de diseño", year: 2025, art: "site", colors: ["#C2A36B", "#9B7FF5"],
+      summary: "Componentes y tokens compartidos entre tres productos del mismo equipo.",
+      stack: ["Figma", "CSS", "Storybook"], metrics: [["60+", "componentes"], ["3", "productos"], ["−30%", "tiempo"]] },
+    { slug: "cuatro", title: "Proyecto cuatro", type: "Web", role: "Landing", year: 2024, art: "site", colors: ["#EB6F92", "#1A2463"],
+      summary: "Landing de lanzamiento con foco en una sola acción y carga instantánea.",
+      stack: ["Astro", "GSAP"], metrics: [["2.1×", "registros"], ["98", "rendimiento"], ["7 d", "entrega"]] },
+    { slug: "cinco", title: "Proyecto cinco", type: "App", role: "Diseño y frontend", year: 2024, art: "phone", colors: ["#8FA9D6", "#C9785D"],
+      summary: "Panel móvil para seguir pedidos en tiempo real.",
+      stack: ["Vue", "Firebase"], metrics: [["−25%", "soporte"], ["1.2 s", "carga"], ["5k", "pedidos/día"]] },
+    { slug: "seis", title: "Proyecto seis", type: "Web", role: "Desarrollo", year: 2023, art: "site", colors: ["#9DB5A0", "#2EA8E0"],
+      summary: "Sitio de documentación con búsqueda y modo oscuro.",
+      stack: ["Next.js", "MDX"], metrics: [["300+", "páginas"], ["<50 ms", "búsqueda"], ["AA", "WCAG"]] },
+  ];
+
+  /* ---------- Piezas compartidas ---------- */
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  const art = p => `<div class="art ${p.art === "phone" ? "phone" : ""}" style="--a:${p.colors[0]};--b:${p.colors[1]}" aria-hidden="true"><span class="win"><i></i><i></i><i></i><i></i></span></div>`;
+  const chips = p => `<ul class="chips" aria-label="Tecnologías">${p.stack.map(s => `<li>${esc(s)}</li>`).join("")}</ul>`;
+  const metrics = p => `<dl class="metrics">${p.metrics.map(([v, l]) => `<div><dt class="sr-only">${esc(l)}</dt><dd><b>${esc(v)}</b><span aria-hidden="true">${esc(l)}</span></dd></div>`).join("")}</dl>`;
+  const num = i => String(i + 1).padStart(2, "0");
+  const href = p => `#${p.slug}`;
+
+  /* ---------- 1. Índice editorial ---------- */
+  (() => {
+    const root = document.getElementById("v-index"), list = root.querySelector(".idx"), peek = root.querySelector(".peek"), live = document.getElementById("idx-live");
+    list.innerHTML = PROJECTS.map((p, i) => `<li data-type="${p.type}"><a class="row" href="${href(p)}" data-i="${i}">
+      <span class="thumb">${art(p)}</span><span class="n mono" aria-hidden="true">${num(i)}</span><span class="t">${esc(p.title)}</span>
+      <span class="r">${esc(p.role)}<span class="sr-only">, ${p.year}</span></span><span class="s">${p.stack.map(esc).join(" · ")}</span><span class="y mono" aria-hidden="true">${p.year}</span></a></li>`).join("");
+    const types = ["Todos", ...new Set(PROJECTS.map(p => p.type))];
+    const bar = root.querySelector(".filters");
+    bar.innerHTML = types.map((t, i) => `<button type="button" aria-pressed="${i === 0}" data-t="${t}">${t}</button>`).join("") + `<span class="mono count" aria-hidden="true"></span>`;
+    const setFilter = t => {
+      let n = 0;
+      list.querySelectorAll("li").forEach(li => { const show = t === "Todos" || li.dataset.type === t; li.hidden = !show; n += show; });
+      bar.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.t === t));
+      bar.querySelector(".count").textContent = `${n} proyectos`; live.textContent = `${n} proyectos mostrados`;
+    };
+    bar.addEventListener("click", e => { const b = e.target.closest("button"); if (b) setFilter(b.dataset.t); });
+    setFilter("Todos");
+
+    // Vista previa que sigue al cursor (solo con ratón; con teclado aparece junto a la fila)
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let tx = 0, ty = 0, x = 0, y = 0, raf = 0, cur = -1;
+    const show = i => { if (i !== cur) { peek.innerHTML = art(PROJECTS[i]); cur = i; } peek.classList.add("on"); };
+    const loop = () => { x += (tx - x) * .18; y += (ty - y) * .18; peek.style.setProperty("--x", x + "px"); peek.style.setProperty("--y", y + "px");
+      raf = Math.abs(tx - x) + Math.abs(ty - y) > .5 ? requestAnimationFrame(loop) : 0; };
+    const moveTo = (nx, ny, snap) => { tx = nx; ty = ny; if (snap || reduce) { x = tx; y = ty; } if (!raf) raf = requestAnimationFrame(loop); };
+    list.addEventListener("pointermove", e => { const a = e.target.closest(".row"); if (!a || e.pointerType !== "mouse") return;
+      show(+a.dataset.i); moveTo(e.clientX + 24, e.clientY - 110, !peek.classList.contains("on")); });
+    list.addEventListener("pointerleave", () => peek.classList.remove("on"));
+    list.addEventListener("focusin", e => { const a = e.target.closest(".row"); if (!a || !a.matches(":focus-visible")) return;
+      const r = a.getBoundingClientRect(); show(+a.dataset.i); moveTo(r.right - 380, r.top - 100, true); });
+    list.addEventListener("focusout", () => peek.classList.remove("on"));
+    addEventListener("scroll", () => peek.classList.remove("on"), { passive: true });
+  })();
+
+  /* ---------- 2. Caso destacado ---------- */
+  (() => {
+    const root = document.getElementById("v-feat");
+    const f = PROJECTS.find(p => p.featured) || PROJECTS[0], rest = PROJECTS.filter(p => p !== f);
+    root.querySelector(".slot-feat").innerHTML = `<article class="feat"><a href="${href(f)}" tabindex="-1" aria-hidden="true">${art(f)}</a>
+      <div class="body"><div><p class="mono k">Caso destacado · ${f.year}</p><h3><a href="${href(f)}">${esc(f.title)}</a></h3><p>${esc(f.summary)}</p></div>
+      ${metrics(f)}${chips(f)}<a class="more" href="${href(f)}">Leer el caso <span aria-hidden="true">→</span><span class="sr-only"> de ${esc(f.title)}</span></a></div></article>`;
+    root.querySelector(".cards").innerHTML = rest.map(p => `<li><a class="card" href="${href(p)}">${art(p)}<h3>${esc(p.title)}</h3>
+      <p class="meta"><span>${esc(p.role)} · ${p.stack.slice(0, 2).map(esc).join(", ")}</span><span class="mono">${p.year}</span></p></a></li>`).join("");
+  })();
+
+  /* ---------- 3. Carrete ---------- */
+  (() => {
+    const root = document.getElementById("v-reel"), reel = root.querySelector(".reel"), pos = root.querySelector(".pos"),
+          prev = root.querySelector(".prev"), next = root.querySelector(".next"), bar = root.querySelector(".track i");
+    reel.innerHTML = PROJECTS.map((p, i) => `<li><a href="${href(p)}">${art(p)}<div class="row2"><h3>${esc(p.title)}</h3><span class="mono" style="margin-top:22px">${num(i)}</span></div>
+      <p>${esc(p.summary)}</p></a></li>`).join("");
+    const items = [...reel.children];
+    const index = () => { const l = reel.getBoundingClientRect().left + parseFloat(getComputedStyle(reel).scrollPaddingLeft || 0);
+      let best = 0, d = 1e9; items.forEach((li, i) => { const dd = Math.abs(li.getBoundingClientRect().left - l); if (dd < d) { d = dd; best = i; } }); return best; };
+    const update = () => { const i = index(), max = reel.scrollWidth - reel.clientWidth;
+      pos.textContent = `${num(i)} / ${num(items.length - 1)}`; prev.disabled = reel.scrollLeft < 4; next.disabled = reel.scrollLeft > max - 4;
+      bar.parentElement.style.setProperty("--p", Math.max(.12, max ? reel.scrollLeft / max : 1)); bar.style.transform = `scaleX(${Math.max(.12, max ? reel.scrollLeft / max : 1)})`; };
+    const go = d => { const i = Math.min(items.length - 1, Math.max(0, index() + d)); items[i].scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "nearest", inline: "start" }); };
+    prev.addEventListener("click", () => go(-1)); next.addEventListener("click", () => go(1));
+    let t = 0; reel.addEventListener("scroll", () => { cancelAnimationFrame(t); t = requestAnimationFrame(update); }, { passive: true });
+    addEventListener("resize", update); window.reelUpdate = update;
+  })();
+
+  /* ---------- 4. Escenario fijo ---------- */
+  (() => {
+    const root = document.getElementById("v-split"), stage = root.querySelector(".stage"), list = root.querySelector(".list");
+    stage.innerHTML = PROJECTS.map((p, i) => art(p).replace('class="art', `class="art${i === 0 ? " on" : ""}`)).join("") + `<span class="mono count">01 / ${num(PROJECTS.length - 1)}</span>`;
+    list.innerHTML = PROJECTS.map((p, i) => `<article data-i="${i}">${art(p)}<span class="n">${num(i)} — ${esc(p.type)}</span>
+      <h3>${esc(p.title)}</h3><p>${esc(p.summary)}</p>${metrics(p)}${chips(p)}<a class="more" href="${href(p)}">Leer el caso <span aria-hidden="true">→</span><span class="sr-only"> de ${esc(p.title)}</span></a></article>`).join("");
+    const arts = [...stage.querySelectorAll(".art")], count = stage.querySelector(".count");
+    const io = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; const i = +e.target.dataset.i;
+      arts.forEach((a, k) => a.classList.toggle("on", k === i)); count.textContent = `${num(i)} / ${num(PROJECTS.length - 1)}`; }), { rootMargin: "-50% 0px -50% 0px" });
+    list.querySelectorAll("article").forEach(a => io.observe(a));
+  })();
+
+  /* ---------- 5. Bento ---------- */
+  (() => {
+    const root = document.getElementById("v-bento"), box = root.querySelector(".bento");
+    const [a, b, c, d, e] = PROJECTS;
+    const tile = (p, cls = "") => `<a class="tile ${cls}" href="${href(p)}">${art(p)}<h3>${esc(p.title)}</h3><p class="meta"><span>${esc(p.role)}</span><span class="mono">${p.year}</span></p></a>`;
+    const techs = new Set(PROJECTS.flatMap(p => p.stack)).size;
+    box.innerHTML = tile(a, "big") + tile(b) + tile(c) +
+      `<div class="tile stat wide"><p class="mono">En números</p><div class="grid3"><div><b>${PROJECTS.length}</b><span>proyectos</span></div><div><b>4</b><span>años</span></div><div><b>${techs}</b><span>tecnologías</span></div></div></div>` +
+      tile(d) + tile(e) + `<a class="tile cta wide" href="#contacto"><p class="mono">Siguiente proyecto</p><h3>¿Tienes una idea? <em>Hablemos</em> <span aria-hidden="true">↗</span></h3></a>`;
+  })();
+
+  /* ---------- Selector de variante ---------- */
+  const VARIANTS = [["v-index", "1 · Índice editorial"], ["v-feat", "2 · Caso destacado"], ["v-reel", "3 · Carrete horizontal"], ["v-split", "4 · Escenario fijo"], ["v-bento", "5 · Bento"]];
+  const sw = document.querySelector(".switch");
+  sw.innerHTML = VARIANTS.map(([id, n]) => `<button type="button" data-v="${id}">${n}</button>`).join("");
+  const pick = id => {
+    VARIANTS.forEach(([v]) => document.getElementById(v).classList.toggle("on", v === id));
+    sw.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === id));
+    document.getElementById("vname").textContent = VARIANTS.find(v => v[0] === id)[1];
+    if (id === "v-reel") requestAnimationFrame(window.reelUpdate);
+    try { localStorage.setItem("proj-variant", id); } catch (e) {}
+  };
+  sw.addEventListener("click", e => { const b = e.target.closest("button"); if (b) pick(b.dataset.v); });
+  let start = "v-index"; try { start = localStorage.getItem("proj-variant") || start; } catch (e) {}
+  pick(VARIANTS.some(v => v[0] === start) ? start : "v-index");
+</script>
+</body>
+</html>

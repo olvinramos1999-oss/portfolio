@@ -1,0 +1,159 @@
+{
+  "meta": {
+    "title": "Olvin Ramos — Software Engineer",
+    "description": "Olvin Ramos, a software engineer in Tegucigalpa, Honduras: backends tested end to end. Fintech, healthcare and insurance.",
+    "ogDescription": "Backend, automation and QA, with applied AI. Experience in fintech, healthcare, insurance and education. Tegucigalpa, Honduras.",
+    "ogImageAlt": "Olvin Ramos, software engineer, at night under colorful paper lanterns",
+    "jobTitle": "Software Engineer"
+  },
+  "a11y": {
+    "skip": "Skip to content",
+    "home": "Olvin Ramos, home",
+    "localTime": "— local time:",
+    "newTab": " (opens in a new tab)",
+    "mainNav": "Main menu",
+    "language": "Language"
+  },
+  "header": {
+    "role": "Software engineer",
+    "location": "Tegucigalpa, Honduras",
+    "talk": "Let's talk"
+  },
+  "nav": {
+    "top": "Home",
+    "work": "Work",
+    "experience": "Experience",
+    "skills": "Skills",
+    "about": "About",
+    "contact": "Contact",
+    "cv": "CV"
+  },
+  "hero": {
+    "status": "Available to start now",
+    "line1": "Hi, I'm Olvin.",
+    "line2": "I build it. Then I break it.",
+    "lead": "Software engineer: I build backends and test them end to end, with experience in fintech, healthcare and insurance.",
+    "proofLabel": "Highlights",
+    "proof1": "3+ years",
+    "proof2": "Node.js, TypeScript, SQL",
+    "proof3": "Remote or hybrid",
+    "ctaWork": "View experience",
+    "ctaCv": "Download CV",
+    "photoAlt": "Olvin at night under colorful paper lanterns",
+    "proofK1": "Development & QA",
+    "proofK2": "Core stack, plus testing and AI",
+    "proofK3": "GMT−6, Tegucigalpa"
+  },
+  "work": {
+    "eyebrow": "02 — Work",
+    "title": [
+      "Selected",
+      "work"
+    ],
+    "intro": "Real-world work in backend, QA and applied AI.",
+    "rail": "Jump to a project",
+    "more": "More projects",
+    "role": "Role",
+    "client": "Client",
+    "stack": "Tech stack",
+    "readCase": "Read the case study",
+    "readCaseOf": ": {title}",
+    "visit": "Visit site",
+    "visitLogin": "Open the portal (login required)",
+    "visitOf": ": {title}",
+    "private": "Internal bank system · not publicly accessible",
+    "types": {
+      "web": "Website",
+      "app": "App",
+      "system": "Design system",
+      "landing": "Landing page",
+      "tool": "Internal tool",
+      "qa": "QA"
+    }
+  },
+  "exp": {
+    "eyebrow": "01 — Experience",
+    "title": [
+      "Where I've",
+      "worked"
+    ],
+    "intro": "Software development and QA across fintech, healthcare, insurance and education products.",
+    "current": "Current",
+    "present": "Present",
+    "updated": "Last updated",
+    "cv": "Download full CV",
+    "pdf": " (PDF)",
+    "year": [
+      "yr",
+      "yrs"
+    ],
+    "month": [
+      "mo",
+      "mos"
+    ],
+    "types": {
+      "permanent": "Full-time",
+      "contract": "Contract",
+      "fulltime": "Full-time",
+      "parttime": "Part-time",
+      "freelance": "Freelance",
+      "internship": "Internship"
+    },
+    "modes": {
+      "remote": "Remote",
+      "hybrid": "Hybrid",
+      "onsite": "On-site"
+    },
+    "projects": "See in projects:"
+  },
+  "skills": {
+    "eyebrow": "03 — Skills",
+    "title": [
+      "What I",
+      "work with"
+    ],
+    "intro": "What I use every day and what I know from real projects. No percentages or progress bars — just where I've used it.",
+    "legend": "Legend",
+    "daily": "Daily use / production",
+    "familiar": "Familiar / learning",
+    "levels": {
+      "daily": "daily use",
+      "familiar": "familiar"
+    },
+    "usedIn": "Used in:",
+    "categories": {
+      "languages": "Languages",
+      "backend": "Backend",
+      "frontend": "Frontend",
+      "databases": "Databases",
+      "cloud": "Cloud & DevOps",
+      "testing": "Testing & QA",
+      "ai": "AI",
+      "tools": "Tools"
+    },
+    "soft": "Beyond the code",
+    "learning": "Currently learning",
+    "since": "Since {date}",
+    "languages": "Languages",
+    "native": "Native",
+    "level": "level "
+  },
+  "about": {
+    "eyebrow": "04 — About"
+  },
+  "contact": {
+    "eyebrow": "05 — Contact",
+    "myTime": "My time",
+    "email": "Email",
+    "copy": "Copy",
+    "copyWhat": " email",
+    "copied": "Copied ✓",
+    "copiedLive": "Email copied to clipboard.",
+    "copyFail": "Couldn't copy it. The email is {email}",
+    "download": " (download)",
+    "write": "Email me"
+  },
+  "footer": {
+    "built": "Built with Astro"
+  }
+}

@@ -1,23 +1,82 @@
-<!doctype html>
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<meta name="viewport" content="width=device-width" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro Basics</title>
-	</head>
-	<body>
-		<slot />
-	</body>
-</html>
+---
+import { Font } from "astro:assets";
+import "../styles/global.css";
+import type { Locale } from "../data/types";
+import { contact } from "../data/contact";
+import { useI18n, locales, homePath, defaultLocale } from "../i18n";
 
-<style>
-	html,
-	body {
-		margin: 0;
-		width: 100%;
-		height: 100%;
-	}
-</style>
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const { t } = useI18n(lang);
+const site = Astro.site ?? new URL("http://localhost:4321");
+const abs = (path: string) => new URL(path, site).href;
+const ogLocale = { es: "es_HN", en: "en_US" } as const;
+
+// Datos estructurados (Google): quién eres y dónde encontrarte
+const person = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: "Olvin Mauricio Ramos Zavala",
+  alternateName: "Olvin Ramos",
+  jobTitle: t("meta.jobTitle"),
+  url: abs(homePath(lang)),
+  image: abs("/og.jpg"),
+  address: { "@type": "PostalAddress", addressLocality: "Tegucigalpa", addressCountry: "HN" },
+  email: `mailto:${contact.email}`,
+  sameAs: contact.links.map((l) => l.href),
+  alumniOf: { "@type": "CollegeOrUniversity", name: "Universidad Nacional Autónoma de Honduras" },
+  knowsAbout: ["Node.js", "TypeScript", "MySQL", "QA automation", "Playwright", "LLM integration"],
+};
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{t("meta.title")}</title>
+    <meta name="description" content={t("meta.description")} />
+    <link rel="canonical" href={abs(homePath(lang))} />
+    {locales.map((l) => <link rel="alternate" hreflang={l} href={abs(homePath(l))} />)}
+    <link rel="alternate" hreflang="x-default" href={abs(homePath(defaultLocale))} />
+
+    <!-- Antes de pintar: marca que hay JS y respeta el idioma que el visitante eligió antes -->
+    <script is:inline>
+      document.documentElement.classList.add("js");
+      try { if (location.pathname === "/" && localStorage.getItem("lang") === "en") location.replace("/en/"); } catch (e) {}
+    </script>
+
+    <!-- Vista previa al compartir (LinkedIn, Slack, WhatsApp) -->
+    <meta property="og:type" content="profile" />
+    <meta property="og:site_name" content="Olvin Ramos" />
+    <meta property="og:url" content={abs(homePath(lang))} />
+    <meta property="og:title" content={t("meta.title")} />
+    <meta property="og:description" content={t("meta.ogDescription")} />
+    <meta property="og:image" content={abs("/og.jpg")} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={t("meta.ogImageAlt")} />
+    <meta property="og:locale" content={ogLocale[lang]} />
+    {locales.filter((l) => l !== lang).map((l) => <meta property="og:locale:alternate" content={ogLocale[l]} />)}
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#0A0A0E" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="generator" content={Astro.generator} />
+
+    <Font cssVariable="--font-geist" preload />
+    <Font cssVariable="--font-cormorant" preload />
+    <Font cssVariable="--font-mono" />
+    <link rel="preload" as="image" href="/img/foto-1254.webp" imagesrcset="/img/foto-sq-640.webp 640w, /img/foto-1254.webp 1254w" imagesizes="(max-width: 860px) 100vw, 66vw" fetchpriority="high" />
+
+    <script type="application/ld+json" set:html={JSON.stringify(person)} />
+  </head>
+  <body>
+    <slot />
+    <script>
+      import "../scripts/main.ts";
+    </script>
+  </body>
+</html>

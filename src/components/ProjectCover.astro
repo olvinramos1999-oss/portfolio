@@ -1,0 +1,51 @@
+---
+// Portada tipográfica del escenario: el dato o el flujo que define el proyecto, sin fingir capturas.
+// Decorativa: repite lo que ya dice la ficha, por eso el escenario va con aria-hidden.
+import type { Locale, Project } from "../data/types";
+import { useI18n } from "../i18n";
+
+interface Props {
+  lang: Locale;
+  project: Project;
+  class?: string;
+}
+const { lang, project: p, class: cls = "" } = Astro.props;
+const { L } = useI18n(lang);
+const c = p.cover;
+---
+
+{p.image ? (
+  <div class={`art ${cls}`}><img src={p.image.src} alt="" width={p.image.width} height={p.image.height} loading="lazy" decoding="async" /></div>
+) : c ? (
+  <div class={`art cover ${cls}`}>
+    <div class="cv">
+      {c.kind === "checks" && (
+        <svg class="cv-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>
+      )}
+      <p class="cv-k">{L(c.label)}</p>
+      {c.kind === "metric" && (
+        <p class="cv-big"><span class="cv-from">{c.from}</span><span class="cv-arr">→</span><em>{c.to}</em></p>
+      )}
+      {c.kind === "flow" && (
+        <div class="cv-flow">
+          <ul class="cv-in">{c.inputs.map((x) => <li>{L(x)}</li>)}</ul>
+          <span class="cv-arr">↓</span>
+          <p class="cv-out">{L(c.output)}</p>
+        </div>
+      )}
+      {c.kind === "checks" && (
+        <ul class="cv-checks">{c.items.map((x) => <li><span>{L(x)}</span><span class="cv-ok">✓ {L(c.status)}</span></li>)}</ul>
+      )}
+      {c.kind === "portals" && (
+        <ul class="cv-cols">
+          {c.items.map((x, i) => <li class={i === 0 ? "on" : undefined}><b>{L(x.name)}</b>{x.detail && <span>{L(x.detail)}</span>}</li>)}
+        </ul>
+      )}
+      {(c.kind === "metric" || c.kind === "flow") && c.tags && c.tags.length > 0 && (
+        <ul class="cv-tags">{c.tags.map((x) => <li>{L(x)}</li>)}</ul>
+      )}
+    </div>
+  </div>
+) : (
+  <div class={`art ${cls}`}><span class="win"><i></i><i></i><i></i><i></i></span></div>
+)}

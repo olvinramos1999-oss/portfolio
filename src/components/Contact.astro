@@ -1,0 +1,62 @@
+---
+import type { Locale } from "../data/types";
+import { contact as C } from "../data/contact";
+import { useI18n } from "../i18n";
+import SectionHead from "./SectionHead.astro";
+
+interface Props {
+  lang: Locale;
+}
+const { lang } = Astro.props;
+const { t, L } = useI18n(lang);
+// Desfase horario de tu zona (p. ej. "GMT-6"), calculado en el build
+const offset =
+  new Intl.DateTimeFormat("en", { timeZone: C.timezone, timeZoneName: "shortOffset" }).formatToParts(new Date()).find((p) => p.type === "timeZoneName")?.value ?? "";
+---
+
+<section class="block" id="contacto" aria-labelledby="ct-title">
+  <div class="inner">
+    <SectionHead eyebrow={t("contact.eyebrow")} id="ct-title" title={[L(C.heading[0]), L(C.heading[1])]} intro={L(C.intro)} />
+    <div class="ct-col">
+      <div class="ct-d">
+        <!-- El correo es la acción principal; el reloj, un dato pequeño -->
+        <div class="ct-main">
+          <p class="mono">{t("contact.email")}</p>
+          <a class="ct-email" href={`mailto:${C.email}`}>{C.email}</a>
+          <div class="ct-actions">
+            <a class="btn primary" href={`mailto:${C.email}`}><span>{t("contact.write")}</span> <span aria-hidden="true">→</span></a>
+            <button
+              type="button"
+              class="btn ghost copy"
+              data-copy={C.email}
+              data-label={t("contact.copy")}
+              data-done={t("contact.copied")}
+              data-live={t("contact.copiedLive")}
+              data-fail={t("contact.copyFail", { email: C.email })}
+            ><span class="copy-label">{t("contact.copy")}</span><span class="sr-only">{t("contact.copyWhat")}</span></button>
+          </div>
+          <p class="ct-status"><span class={`dot-ok${C.availability.open ? "" : " off"}`} aria-hidden="true"></span>{L(C.availability.text)}</p>
+          <p class="ct-status sub">{L(C.response)}</p>
+          <p class="ct-clock">{t("contact.myTime")}: <time data-clock data-tz={C.timezone}>--:--</time> {offset}</p>
+        </div>
+        <ul class="ct-dir" role="list">
+          {C.links.map((l) => (
+            <li>
+              <a class="row" href={l.href} target="_blank" rel="noopener">
+                <span class="mono">{l.label}</span><span class="v">{l.handle}</span><span class="go" aria-hidden="true">↗</span>
+                <span class="sr-only">{t("a11y.newTab")}</span>
+              </a>
+            </li>
+          ))}
+          <li>
+            <a class="row" href={L(C.cv.href)} download>
+              <span class="mono">CV</span><span class="v">{L(C.cv.meta)}</span><span class="go" aria-hidden="true">↓</span>
+              <span class="sr-only">{t("contact.download")}</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+      <p class="sr-only" role="status" data-copy-live></p>
+    </div>
+  </div>
+</section>

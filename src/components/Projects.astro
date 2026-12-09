@@ -1,0 +1,112 @@
+---
+import type { Locale, Project } from "../data/types";
+import { projects } from "../data/projects";
+import { useI18n } from "../i18n";
+import SectionHead from "./SectionHead.astro";
+import ProjectCover from "./ProjectCover.astro";
+
+interface Props {
+  lang: Locale;
+}
+const { lang } = Astro.props;
+const { t, tl, L } = useI18n(lang);
+const num = (i: number) => String(i + 1).padStart(2, "0");
+const type = (p: Project) => t(`work.types.${p.type}`);
+const featured = projects.filter((p) => p.featured), rest = projects.filter((p) => !p.featured);
+const total = String(featured.length).padStart(2, "0");
+const tagOf = (i: number) => `${num(i)} / ${total} · ${type(featured[i])}`;
+const hrefOf = (p: Project) => p.links.case || p.links.live || `#p-${p.slug}`;
+---
+
+<section class="block work" id="proyectos" aria-labelledby="work-title">
+  <div class="inner">
+    <SectionHead eyebrow={t("work.eyebrow")} id="work-title" title={tl("work.title") as [string, string]} intro={t("work.intro")} />
+  </div>
+
+  <div class="inner work-cols">
+    <!-- Escritorio: escenario fijo con la portada del proyecto activo (decorativo) y un riel para saltar entre casos -->
+    <div class="stage-wrap">
+      <a class="stage" href={hrefOf(featured[0])} tabindex="-1" aria-hidden="true">
+        {featured.map((p, i) => <ProjectCover lang={lang} project={p} class={i === 0 ? "on" : ""} />)}
+        <p class="stage-tag mono">{tagOf(0)}</p>
+      </a>
+      <nav class="rail" aria-label={t("work.rail")}>
+        <ol>
+          {featured.map((p, i) => (
+            <li><a href={`#p-${p.slug}`} aria-current={i === 0 ? "true" : undefined}>{num(i)}<span class="nm">{L(p.title)}</span></a></li>
+          ))}
+        </ol>
+      </nav>
+    </div>
+
+    <ol class="cases" role="list">
+      {featured.map((p, i) => (
+        <li class={`case reveal${i === 0 ? " on" : ""}`} id={`p-${p.slug}`} data-i={i} data-tag={tagOf(i)} data-href={hrefOf(p)}>
+          <p class="case-n mono"><b>{num(i)}</b><span>{type(p)} · {p.year}</span></p>
+          <h3>{p.links.case ? <a href={p.links.case}>{L(p.title)}</a> : L(p.title)}</h3>
+          <p class="case-sum">{L(p.summary)}</p>
+          <dl class="case-meta">
+            <div><dt>{t("work.role")}</dt><dd>{L(p.role)}</dd></div>
+            <div><dt>{t("work.client")}</dt><dd>{L(p.client)}</dd></div>
+          </dl>
+          {p.metrics && (
+            <dl class="metrics">
+              {p.metrics.map(([v, l]) => (
+                <div><dt class="sr-only">{L(l)}</dt><dd><b>{L(v)}</b><span aria-hidden="true">{L(l)}</span></dd></div>
+              ))}
+            </dl>
+          )}
+          {p.stack.length > 0 && <ul class="chips" aria-label={t("work.stack")}>{p.stack.map((s) => <li>{s}</li>)}</ul>}
+          {p.links.private && (
+            <p class="case-private mono">
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>
+              {t("work.private")}
+            </p>
+          )}
+          {(p.links.case || p.links.live) && (
+            <div class="case-links">
+              {p.links.case && (
+                <a class="more" href={p.links.case}>
+                  {t("work.readCase")} <span aria-hidden="true">→</span><span class="sr-only">{t("work.readCaseOf", { title: L(p.title) })}</span>
+                </a>
+              )}
+              {p.links.live && (
+                <a class="more ext" href={p.links.live} target="_blank" rel="noopener">
+                  {t(p.links.login ? "work.visitLogin" : "work.visit")} <span aria-hidden="true">↗</span>
+                  <span class="sr-only">{t("work.visitOf", { title: L(p.title) }) + t("a11y.newTab")}</span>
+                </a>
+              )}
+            </div>
+          )}
+        </li>
+      ))}
+    </ol>
+  </div>
+
+  <!-- Proyectos menores: lista compacta -->
+  <div class="inner archive">
+    <h3 class="mono">{t("work.more")}</h3>
+    <ul role="list">
+      {rest.map((p) => {
+        const url = p.links.case || p.links.live, ext = !p.links.case && !!p.links.live;
+        const inner = (
+          <>
+            <span class="mono y">{p.year}</span>
+            <span class="t">{L(p.title)}</span>
+            <span class="d">{type(p)} · {L(p.summary)}</span>
+            <span class="d">{p.stack.join(" · ")}</span>
+          </>
+        );
+        return url ? (
+          <li class="reveal">
+            <a class="row" href={url} target={ext ? "_blank" : undefined} rel={ext ? "noopener" : undefined}>
+              {inner}<span class="go" aria-hidden="true">↗</span>{ext && <span class="sr-only">{t("a11y.newTab")}</span>}
+            </a>
+          </li>
+        ) : (
+          <li class="reveal"><div class="row">{inner}<span class="go" aria-hidden="true"></span></div></li>
+        );
+      })}
+    </ul>
+  </div>
+</section>

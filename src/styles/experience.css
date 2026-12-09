@@ -1,0 +1,28 @@
+/* ---------- Experiencia: lista editorial (mobile-first) ---------- */
+.xp-role { font-size: 22px; font-weight: 500; letter-spacing: -.02em; line-height: 1.2; }
+.xp-org { color: var(--soft); font-size: 14px; margin-top: 4px; }
+.xp-org a { color: var(--text); border-bottom: 1px solid var(--line); } .xp-org a:hover { border-color: var(--accent); }
+.xp-sum { color: var(--soft); line-height: 1.6; max-width: 60ch; margin-top: 10px; }
+.xp-hl { list-style: none; padding: 0; margin-top: 14px; display: grid; gap: 8px; max-width: 60ch; }
+.xp-hl li { position: relative; padding-left: 18px; line-height: 1.6; font-size: 15px; }
+.xp-hl li::before { content: ""; position: absolute; left: 0; top: .72em; width: 8px; height: 1px; background: var(--accent); }
+.xp-stack { margin-top: 12px; font-size: 13px; line-height: 1.6; color: var(--soft); max-width: 70ch; }
+.xp-stack span { color: var(--text); }
+.xp-proj { margin-top: 14px; font-size: 14px; color: var(--soft); }
+.xp-proj a { color: var(--text); border-bottom: 1px solid color-mix(in srgb, var(--accent) 60%, transparent); transition: border-color .2s, color .2s; }
+.xp-proj a:hover { color: var(--accent); border-color: var(--accent); }
+.now { display: inline-flex; align-items: center; gap: 6px; font-family: var(--mono); font-size: 11px; letter-spacing: .1em; text-transform: uppercase;
+  color: var(--text); padding: 3px 8px; border-radius: 999px; border: 1px solid var(--line); vertical-align: middle; margin-left: 8px; }
+.now::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--ok); }
+.xp-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; align-items: center; margin-top: 40px; }
+
+/* Lista: fechas a la izquierda en escritorio, apiladas en móvil */
+.xp-list { list-style: none; padding: 0; border-top: 1px solid var(--line); }
+.xp-list > li { display: grid; gap: 10px; padding: 28px 0; border-bottom: 1px solid var(--line); }
+.xp-when { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; }
+.xp-when .dur { font-size: 12px; color: var(--soft); }
+
+@media (min-width: 861px) {
+  .xp-list > li { grid-template-columns: 220px 1fr; gap: 24px; padding: 32px 0; }
+  .xp-when { flex-direction: column; gap: 6px; }
+}

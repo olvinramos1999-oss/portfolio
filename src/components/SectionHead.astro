@@ -1,0 +1,18 @@
+---
+// Cabecera de sección: eyebrow a la izquierda; título a dos tonos (o con acento en serif en Contacto) e intro
+interface Props {
+  eyebrow: string;
+  id: string;
+  title: [string, string];
+  intro?: string;
+}
+const { eyebrow, id, title, intro } = Astro.props;
+---
+
+<div class="head reveal">
+  <p class="mono">{eyebrow}</p>
+  <div>
+    <h2 id={id}>{title[0]} <em class="s">{title[1]}</em></h2>
+    {intro && <p>{intro}</p>}
+  </div>
+</div>

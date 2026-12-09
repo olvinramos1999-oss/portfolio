@@ -1,0 +1,34 @@
+---
+import type { Locale } from "../data/types";
+import { contact } from "../data/contact";
+import { useI18n, locales, homePath } from "../i18n";
+
+interface Props {
+  lang: Locale;
+}
+const { lang } = Astro.props;
+const { t } = useI18n(lang);
+const names = { es: "Español", en: "English" } as const;
+---
+
+<header class="site-header">
+  <a class="brand" href="#top" aria-label={t("a11y.home")}>
+    <span class="brand-mark" aria-hidden="true">OR</span>
+    <span aria-hidden="true"><b>Olvin Ramos</b><small class="mono">{t("header.role")}</small></span>
+  </a>
+  <p class="location">
+    <span>{t("header.location")}</span>
+    <span class="sr-only">{t("a11y.localTime")}</span><time data-clock data-tz={contact.timezone}>--:--</time>
+  </p>
+  <div class="head-end">
+    <!-- Un enlace por idioma; cada nombre en su propio idioma -->
+    <nav class="lang-switch" aria-label={t("a11y.language")}>
+      {locales.map((l) => (
+        <a href={homePath(l)} hreflang={l} lang={l} data-lang={l} aria-current={l === lang ? "true" : undefined}>
+          <span aria-hidden="true">{l.toUpperCase()}</span><span class="sr-only">{names[l]}</span>
+        </a>
+      ))}
+    </nav>
+    <a class="talk" href="#contacto"><span>{t("header.talk")}</span> <span aria-hidden="true">↗</span></a>
+  </div>
+</header>

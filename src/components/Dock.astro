@@ -1,0 +1,36 @@
+---
+import type { Locale } from "../data/types";
+import { contact } from "../data/contact";
+import { useI18n } from "../i18n";
+
+interface Props {
+  lang: Locale;
+}
+const { lang } = Astro.props;
+const { t, L } = useI18n(lang);
+// Icono (paths de trazo, viewBox 24) + sección
+const items = [
+  { href: "#top", key: "nav.top", icon: '<path d="M4 11l8-6 8 6v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/>' },
+  { href: "#experiencia", key: "nav.experience", icon: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/>' },
+  { href: "#proyectos", key: "nav.work", icon: '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>' },
+  { href: "#habilidades", key: "nav.skills", icon: '<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 12.5l9 5 9-5M3 17l9 5 9-5"/>' },
+  { href: "#sobre", key: "nav.about", icon: '<circle cx="12" cy="8" r="4"/><path d="M5 20c1.5-3.5 4-5 7-5s5.5 1.5 7 5"/>' },
+  { href: "#contacto", key: "nav.contact", icon: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>' },
+];
+const cvIcon = '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>';
+---
+
+<!-- Se esconde al bajar y vuelve al subir; arriba en escritorio (oculto sobre el hero), abajo en móvil -->
+<nav class="dock" aria-label={t("a11y.mainNav")}>
+  {items.map((it, i) => (
+    <a href={it.href} class={i === 0 ? "on" : undefined} aria-current={i === 0 ? "true" : undefined}>
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" set:html={it.icon} />
+      <span class="t">{t(it.key)}</span>
+    </a>
+  ))}
+  <span class="sep" aria-hidden="true"></span>
+  <a href={L(contact.cv.href)} download>
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" set:html={cvIcon} />
+    <span class="t">{t("nav.cv")}</span>
+  </a>
+</nav>

@@ -1,0 +1,35 @@
+/* Contacto: directorio (mobile-first) */
+#contacto { padding-bottom: 200px; }
+.ct-d { display: grid; gap: 48px; }
+.ct-main { display: grid; gap: 14px; align-content: start; justify-items: start; }
+.ct-email { font-size: clamp(24px, 6.4vw, 44px); font-weight: var(--h2w); letter-spacing: -.035em; line-height: 1.1; overflow-wrap: anywhere;
+  border-bottom: 1px solid color-mix(in srgb, var(--text) 25%, transparent); transition: color .2s, border-color .2s; }
+.ct-email:hover { color: var(--accent); border-color: var(--accent); }
+.ct-actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 8px 0 10px; }
+.ct-actions .copy { font-size: 14px; color: var(--text); padding: 11px 18px; border-radius: 10px; }
+.ct-status { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: 14px; color: color-mix(in srgb, var(--text) 85%, var(--muted)); }
+.ct-status.sub { color: var(--soft); padding-left: 18px; margin-top: -10px; }
+.dot-ok { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 0 4px color-mix(in srgb, var(--ok) 18%, transparent); }
+.dot-ok.off { background: var(--muted); box-shadow: none; }
+.ct-clock { font-size: 13px; color: var(--soft); padding-left: 18px; margin-top: -10px; }
+.ct-clock time { color: var(--text); font-variant-numeric: tabular-nums; }
+.ct-dir { list-style: none; padding: 0; border-top: 1px solid var(--line); }
+.ct-dir li { border-bottom: 1px solid var(--line); }
+.ct-dir .row { display: grid; grid-template-columns: 1fr auto; gap: 4px 16px; align-items: center; padding: 18px 0; }
+.ct-dir .row .mono { grid-column: 1 / -1; }
+.ct-dir .v { font-size: 18px; letter-spacing: -.01em; overflow-wrap: anywhere; }
+.ct-dir a.row:hover .v, .ct-dir a.v:hover { color: var(--accent); }
+.ct-dir .go { color: var(--soft); transition: transform .2s, color .2s; }
+.ct-dir a.row:hover .go { color: var(--accent); transform: translate(2px, -2px); }
+.copy { font: inherit; font-size: 13px; color: var(--text); background: transparent; border: 1px solid var(--line); border-radius: 999px; padding: 7px 14px; cursor: pointer;
+  transition: border-color .2s; white-space: nowrap; }
+.copy:hover { border-color: color-mix(in srgb, var(--text) 35%, transparent); }
+
+@media (min-width: 861px) {
+  .ct-col { margin-left: 244px; }
+  .ct-d { grid-template-columns: 1.5fr 1fr; gap: 64px; align-items: start; }
+  .ct-dir .row { grid-template-columns: 90px 1fr auto; gap: 20px; padding: 20px 0; }
+  .ct-dir .row .mono { grid-column: auto; }
+  .ct-dir .v { font-size: 17px; }
+}
+@media (prefers-reduced-motion: reduce) { .ct-dir .go { transition: none; } }

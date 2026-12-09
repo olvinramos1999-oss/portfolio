@@ -1,0 +1,133 @@
+---
+import type { Locale, Skill, SkillCategory } from "../data/types";
+import { skills, skillCategories, soft } from "../data/skills";
+import { projects } from "../data/projects";
+import { icons, glyphs } from "../data/icons";
+import { useI18n } from "../i18n";
+import SectionHead from "./SectionHead.astro";
+
+interface Props {
+  lang: Locale;
+}
+const { lang } = Astro.props;
+const { t, tl, L, fmtYM } = useI18n(lang);
+
+// Icono de marca (relleno) o, si no hay, un glifo genérico de la categoría (trazo)
+const icon = (key: string | undefined, cat: SkillCategory | "_") =>
+  key && icons[key]
+    ? { cls: "ic", svg: `<path d="${icons[key]}"/>` }
+    : { cls: "ic st", svg: glyphs[cat] ?? glyphs._ };
+
+// Una fila por categoría: lo diario primero y, si hay de los dos niveles, una etiqueta separa el grupo de experiencia
+const rows = skillCategories
+  .map((c) => ({ cat: c, daily: skills.filter((s) => s.category === c && s.level === "daily"), fam: skills.filter((s) => s.category === c && s.level !== "daily") }))
+  .filter((r) => r.daily.length + r.fam.length > 0);
+
+// "Usado en": proyectos de la categoría, en el orden de la sección Proyectos (enlace solo a los destacados)
+const usedIn = (list: Skill[]) => {
+  const slugs = new Set(list.flatMap((s) => s.usedIn ?? []));
+  return projects.filter((p) => slugs.has(p.slug));
+};
+---
+
+<section class="block" id="habilidades" aria-labelledby="sk-title">
+  <div class="inner">
+    <SectionHead eyebrow={t("skills.eyebrow")} id="sk-title" title={tl("skills.title") as [string, string]} intro={t("skills.intro")} />
+
+    <ul class="sk-key" aria-label={t("skills.legend")}>
+      <li><span class="sk d sw" aria-hidden="true"></span>{t("skills.daily")}</li>
+      <li><span class="sk e sw" aria-hidden="true"></span>{t("skills.familiar")}</li>
+    </ul>
+    <div class="sk-cats">
+      {rows.map((r) => {
+        const all = [...r.daily, ...r.fam], used = usedIn(all);
+        const chip = (s: Skill) => {
+          const ic = icon(s.icon, s.category);
+          return (
+            <li class={`sk ${s.level === "daily" ? "d" : "e"}`}>
+              <svg class={ic.cls} viewBox="0 0 24 24" aria-hidden="true" focusable="false" set:html={ic.svg} />
+              {L(s.name)}<span class="sr-only"> ({t(`skills.levels.${s.level}`)})</span>
+            </li>
+          );
+        };
+        return (
+          <div class="sk-row reveal">
+            <h3 class="mono">{t(`skills.categories.${r.cat}`)}</h3>
+            <div>
+              <ul class="sk-list" role="list">
+                {r.daily.map(chip)}
+                {r.daily.length > 0 && r.fam.length > 0 && <li class="sk-div" aria-hidden="true">{t("skills.levels.familiar")}</li>}
+                {r.fam.map(chip)}
+              </ul>
+              {used.length > 0 && (
+                <p class="sk-used">
+                  {t("skills.usedIn")}{" "}
+                  {used.map((p, i) => (<>{i > 0 && ", "}{p.featured ? <a href={`#p-${p.slug}`}>{L(p.title)}</a> : L(p.title)}</>))}
+                </p>
+              )}
+            </div>
+          </div>
+        );
+      })}
+    </div>
+
+    <!-- Además del código: lo que estoy aprendiendo y los idiomas -->
+    <div class="soft" role="group" aria-labelledby="soft-title">
+      <h3 class="mono" id="soft-title">{t("skills.soft")}</h3>
+      <div>
+        {soft.practices.length > 0 && (
+          <ul class="practices" role="list">
+            {soft.practices.map((p) => (
+              <li>
+                <h4>{L(p.title)}</h4>
+                <p>{L(p.detail)}</p>
+                {p.proof && <p class="proof"><span aria-hidden="true">→ </span>{p.proof.href ? <a href={p.proof.href}>{L(p.proof.text)}</a> : L(p.proof.text)}</p>}
+              </li>
+            ))}
+          </ul>
+        )}
+        <div class="soft-foot">
+          {soft.learning.length > 0 && (
+            <div>
+              <h4 class="mono">{t("skills.learning")}</h4>
+              <ul class="learn" role="list">
+                {soft.learning.map((x) => {
+                  const ic = icon(x.icon, "_");
+                  return (
+                    <li>
+                      <svg class={ic.cls} viewBox="0 0 24 24" aria-hidden="true" focusable="false" set:html={ic.svg} />
+                      <div>
+                        <b>{L(x.name)}</b>
+                        {x.since && <span class="mono">{t("skills.since", { date: fmtYM(x.since) })}</span>}
+                        <p>{L(x.how)}</p>
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          )}
+          <div>
+            <h4 class="mono">{t("skills.languages")}</h4>
+            <ul class="langs" role="list">
+              {soft.languages.map((l) => (
+                <li>
+                  <b>{L(l.name)}</b>
+                  <span class="lvl">{l.level === "native" ? t("skills.native") : <><span class="sr-only">{t("skills.level")}</span>{l.level}</>}</span>
+                  <p>{L(l.use)}</p>
+                  {l.cert && (
+                    <p>
+                      <a class="cert" href={l.cert.href} target="_blank" rel="noopener">
+                        {L(l.cert.label)} <span aria-hidden="true">↗</span><span class="sr-only">{t("a11y.newTab")}</span>
+                      </a>
+                    </p>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

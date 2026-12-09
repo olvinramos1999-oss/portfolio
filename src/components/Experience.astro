@@ -1,0 +1,70 @@
+---
+import type { Locale, Experience } from "../data/types";
+import { experience, experienceUpdated } from "../data/experience";
+import { projects } from "../data/projects";
+import { contact } from "../data/contact";
+import { useI18n } from "../i18n";
+import SectionHead from "./SectionHead.astro";
+
+interface Props {
+  lang: Locale;
+}
+const { lang } = Astro.props;
+const { t, tl, L, fmtYM, toDate } = useI18n(lang);
+
+// Duración calculada en el build (los puestos sin `end` se actualizan con cada publicación)
+const months = (x: Experience) => {
+  const a = toDate(x.start), b = x.end ? toDate(x.end) : new Date();
+  return (b.getFullYear() - a.getFullYear()) * 12 + b.getMonth() - a.getMonth() + 1;
+};
+const unit = (n: number, key: string) => `${n} ${tl(key)[n === 1 ? 0 : 1]}`;
+const dur = (x: Experience) => {
+  const m = months(x), y = Math.floor(m / 12), r = m % 12;
+  return [y && unit(y, "exp.year"), r && unit(r, "exp.month")].filter(Boolean).join(" ") || unit(1, "exp.month");
+};
+// Enlaza a los casos de Proyectos en vez de repetir su detalle
+const related = (x: Experience) => (x.projects ?? []).map((s) => projects.find((p) => p.slug === s && p.featured)).filter((p) => !!p);
+---
+
+<section class="block" id="experiencia" aria-labelledby="exp-title">
+  <div class="inner">
+    <SectionHead eyebrow={t("exp.eyebrow")} id="exp-title" title={tl("exp.title") as [string, string]} intro={t("exp.intro")} />
+    <ol class="xp-list" role="list">
+      {experience.map((x) => (
+        <li class="reveal">
+          <p class="xp-when">
+            <span class="mono">
+              <time datetime={x.start}>{fmtYM(x.start)}</time> — {x.end ? <time datetime={x.end}>{fmtYM(x.end)}</time> : t("exp.present")}
+            </span>
+            <span class="dur">{dur(x)}</span>
+          </p>
+          <div>
+            <h3 class="xp-role">{L(x.role)}{!x.end && <span class="now">{t("exp.current")}</span>}</h3>
+            <p class="xp-org">
+              {x.url ? <a href={x.url} target="_blank" rel="noopener">{L(x.company)}<span class="sr-only">{t("a11y.newTab")}</span></a> : L(x.company)}
+              {x.type && ` · ${t(`exp.types.${x.type}`)}`}
+              {x.mode && ` · ${t(`exp.modes.${x.mode}`)}`}
+            </p>
+            <div class="xp-body">
+              <p class="xp-sum">{L(x.summary)}</p>
+              <ul class="xp-hl">{x.highlights.map((h) => <li>{L(h)}</li>)}</ul>
+              {related(x).length > 0 && (
+                <p class="xp-proj">
+                  {t("exp.projects")}{" "}
+                  {related(x).map((p, i) => (<>{i > 0 && ", "}<a href={`#p-${p!.slug}`}>{L(p!.title)}</a></>))}
+                </p>
+              )}
+              {x.stack.length > 0 && <p class="xp-stack"><span>{t("work.stack")}:</span> {x.stack.join(" · ")}</p>}
+            </div>
+          </div>
+        </li>
+      ))}
+    </ol>
+    <div class="xp-foot">
+      <p class="mono"><span>{t("exp.updated")}</span> · <span>{fmtYM(experienceUpdated as `${number}-${number}`)}</span></p>
+      <a class="more" href={L(contact.cv.href)} download>
+        <span>{t("exp.cv")}</span> <span aria-hidden="true">↓</span><span class="sr-only">{t("exp.pdf")}</span>
+      </a>
+    </div>
+  </div>
+</section>

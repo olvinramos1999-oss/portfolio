@@ -1,0 +1,46 @@
+---
+import type { Locale } from "../data/types";
+import { contact } from "../data/contact";
+import { useI18n } from "../i18n";
+
+interface Props {
+  lang: Locale;
+}
+const { lang } = Astro.props;
+const { t, L } = useI18n(lang);
+const line1 = t("hero.line1"), line2 = t("hero.line2");
+const proof = [1, 2, 3].map((n) => ({ value: t(`hero.proof${n}`), label: t(`hero.proofK${n}`) }));
+---
+
+<section class="hero" id="top" aria-labelledby="title">
+  <!-- La firma: el blur horizontal de la foto se extiende detrás del titular (streaks.webp ya trae el blur horneado) -->
+  <div class="streaks" aria-hidden="true">
+    <div class="rot"><img src="/img/streaks.webp" alt="" width="320" height="640" decoding="async" /></div>
+  </div>
+  <div class="photo">
+    <img
+      src="/img/foto-1254.webp"
+      srcset="/img/foto-sq-640.webp 640w, /img/foto-1254.webp 1254w"
+      sizes="(max-width: 860px) 100vw, 66vw"
+      width="1254"
+      height="1254"
+      fetchpriority="high"
+      decoding="async"
+      alt={t("hero.photoAlt")}
+    />
+  </div>
+  <div class="grade" aria-hidden="true"></div>
+
+  <div class="content">
+    <p class="status mono fade" style="--d:.05s"><span class="dot" aria-hidden="true"></span><span>{t("hero.status")}</span></p>
+    <h1 id="title" aria-label={`${line1} ${line2}`}><span class="l1">{line1}</span><br /><span class="l2">{line2}</span></h1>
+    <p class="lead fade">{t("hero.lead")}</p>
+    <ul class="proof fade" style="--d:.95s" aria-label={t("hero.proofLabel")}>
+      {proof.map((p) => <li><strong>{p.value}</strong> <span>{p.label}</span></li>)}
+    </ul>
+    <div class="actions fade" style="--d:1.05s">
+      <a class="btn primary" href="#experiencia"><span>{t("hero.ctaWork")}</span> <span aria-hidden="true">→</span></a>
+      <a class="btn ghost" href={L(contact.cv.href)} download>{t("hero.ctaCv")}</a>
+    </div>
+  </div>
+</section>

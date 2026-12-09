@@ -1,0 +1,159 @@
+{
+  "meta": {
+    "title": "Olvin Ramos — Ingeniero de software",
+    "description": "Olvin Ramos, ingeniero de software en Tegucigalpa, Honduras: backends probados de punta a punta. Fintech, salud y seguros.",
+    "ogDescription": "Backend, automatización y QA, con IA aplicada. Experiencia en fintech, salud, seguros y educación. Tegucigalpa, Honduras.",
+    "ogImageAlt": "Olvin Ramos, ingeniero de software, de noche bajo farolillos de colores",
+    "jobTitle": "Ingeniero de software"
+  },
+  "a11y": {
+    "skip": "Saltar al contenido",
+    "home": "Olvin Ramos, inicio",
+    "localTime": "— hora local:",
+    "newTab": " (se abre en otra pestaña)",
+    "mainNav": "Menú principal",
+    "language": "Idioma"
+  },
+  "header": {
+    "role": "Ingeniero de software",
+    "location": "Tegucigalpa, Honduras",
+    "talk": "Hablemos"
+  },
+  "nav": {
+    "top": "Inicio",
+    "work": "Proyectos",
+    "experience": "Experiencia",
+    "skills": "Habilidades",
+    "about": "Sobre mí",
+    "contact": "Contacto",
+    "cv": "CV"
+  },
+  "hero": {
+    "status": "Disponible para empezar ya",
+    "line1": "Hola, soy Olvin.",
+    "line2": "Lo construyo. Luego lo rompo.",
+    "lead": "Ingeniero de software: construyo backends y los pruebo de punta a punta, con experiencia en fintech, salud y seguros.",
+    "proofLabel": "Destacado",
+    "proof1": "3+ años",
+    "proof2": "Node.js, TypeScript, SQL",
+    "proof3": "Remoto o híbrido",
+    "ctaWork": "Ver experiencia",
+    "ctaCv": "Descargar CV",
+    "photoAlt": "Olvin de noche, bajo farolillos de colores",
+    "proofK1": "Desarrollo y QA",
+    "proofK2": "Stack principal, más testing e IA",
+    "proofK3": "GMT−6, Tegucigalpa"
+  },
+  "work": {
+    "eyebrow": "02 — Proyectos",
+    "title": [
+      "Trabajo",
+      "seleccionado"
+    ],
+    "intro": "Proyectos reales de backend, QA e IA aplicada.",
+    "rail": "Ir a un proyecto",
+    "more": "Más proyectos",
+    "role": "Rol",
+    "client": "Cliente",
+    "stack": "Tecnologías",
+    "readCase": "Leer el caso",
+    "readCaseOf": " de {title}",
+    "visit": "Ver sitio",
+    "visitLogin": "Ir al portal (requiere cuenta)",
+    "visitOf": ": {title}",
+    "private": "Sistema interno del banco · sin acceso público",
+    "types": {
+      "web": "Web",
+      "app": "App",
+      "system": "Sistema",
+      "landing": "Landing",
+      "tool": "Herramienta interna",
+      "qa": "QA"
+    }
+  },
+  "exp": {
+    "eyebrow": "01 — Experiencia",
+    "title": [
+      "Trayectoria",
+      "profesional"
+    ],
+    "intro": "Desarrollo de software y QA en productos de fintech, salud, seguros y educación.",
+    "current": "Actual",
+    "present": "actual",
+    "updated": "Última actualización",
+    "cv": "Descargar CV completo",
+    "pdf": " (PDF)",
+    "year": [
+      "año",
+      "años"
+    ],
+    "month": [
+      "mes",
+      "meses"
+    ],
+    "types": {
+      "permanent": "Permanente",
+      "contract": "Por contrato",
+      "fulltime": "Tiempo completo",
+      "parttime": "Medio tiempo",
+      "freelance": "Freelance",
+      "internship": "Prácticas"
+    },
+    "modes": {
+      "remote": "Remoto",
+      "hybrid": "Híbrido",
+      "onsite": "Presencial"
+    },
+    "projects": "Ver en proyectos:"
+  },
+  "skills": {
+    "eyebrow": "03 — Habilidades",
+    "title": [
+      "Con qué",
+      "trabajo"
+    ],
+    "intro": "Lo que uso a diario y lo que conozco de proyectos concretos. Sin porcentajes ni barras: solo dónde lo he usado.",
+    "legend": "Leyenda",
+    "daily": "Uso a diario / producción",
+    "familiar": "Experiencia / aprendiendo",
+    "levels": {
+      "daily": "uso a diario",
+      "familiar": "experiencia"
+    },
+    "usedIn": "Usado en:",
+    "categories": {
+      "languages": "Lenguajes",
+      "backend": "Backend",
+      "frontend": "Frontend",
+      "databases": "Bases de datos",
+      "cloud": "Cloud y DevOps",
+      "testing": "Testing y QA",
+      "ai": "IA",
+      "tools": "Herramientas"
+    },
+    "soft": "Además del código",
+    "learning": "Aprendiendo ahora",
+    "since": "Desde {date}",
+    "languages": "Idiomas",
+    "native": "Nativo",
+    "level": "nivel "
+  },
+  "about": {
+    "eyebrow": "04 — Sobre mí"
+  },
+  "contact": {
+    "eyebrow": "05 — Contacto",
+    "myTime": "Mi hora",
+    "email": "Correo",
+    "copy": "Copiar",
+    "copyWhat": " correo",
+    "copied": "Copiado ✓",
+    "copiedLive": "Correo copiado al portapapeles.",
+    "copyFail": "No se pudo copiar. El correo es {email}",
+    "download": " (descargar)",
+    "write": "Escríbeme"
+  },
+  "footer": {
+    "built": "Hecho con Astro"
+  }
+}

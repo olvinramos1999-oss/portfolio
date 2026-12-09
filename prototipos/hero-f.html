@@ -1,0 +1,1432 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Olvin Ramos — Ingeniero de software</title>
+<meta name="description" content="Olvin Ramos, ingeniero de software en Tegucigalpa, Honduras: backends probados de punta a punta. Fintech, salud y seguros.">
+<script>document.documentElement.classList.add("js")</script>
+<!-- Vista previa al compartir (LinkedIn, Slack, WhatsApp). En Astro: URLs absolutas con Astro.site, una versión por idioma
+     (/ y /en/) con <link rel="canonical"> y <link rel="alternate" hreflang="es|en|x-default">. -->
+<meta property="og:type" content="profile">
+<meta property="og:site_name" content="Olvin Ramos">
+<meta property="og:title" content="Olvin Ramos — Ingeniero de software">
+<meta property="og:description" content="Backend, automatización y QA, con IA aplicada. Experiencia en fintech, salud, seguros y educación. Tegucigalpa, Honduras.">
+<meta property="og:image" content="og.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Olvin Ramos, ingeniero de software, de noche bajo farolillos de colores">
+<meta property="og:locale" content="es_HN"><meta property="og:locale:alternate" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#06081A">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230E1233'/%3E%3Ctext x='32' y='41' font-family='Arial,sans-serif' font-size='26' font-weight='700' fill='%23E3E4F2' text-anchor='middle'%3EOR%3C/text%3E%3C/svg%3E">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Person","name":"Olvin Mauricio Ramos Zavala","alternateName":"Olvin Ramos",
+ "jobTitle":"Ingeniero de software","address":{"@type":"PostalAddress","addressLocality":"Tegucigalpa","addressCountry":"HN"},
+ "email":"mailto:olvin.ramos1999@gmail.com","sameAs":["https://www.linkedin.com/in/olvin-mauricio-ramos-zavala-a0278a212"],
+ "alumniOf":{"@type":"CollegeOrUniversity","name":"Universidad Nacional Autónoma de Honduras"},
+ "knowsAbout":["Node.js","QA automation","Playwright","LLM integration","TypeScript","MySQL"]}
+</script>
+<script>
+/* ---------- i18n ligero ----------
+   · Textos de interfaz: i18n/es.json y i18n/en.json (en Astro: src/i18n/es.json, en.json + rutas /  y /en/).
+   · Textos de contenido: campos { es, en } dentro de cada archivo de datos (así URLs, fechas y stacks no se duplican).
+   · Preferencia: localStorage "lang"; si no hay, el idioma del navegador; si no es español, inglés. */
+const I18N = (() => {
+  const LOCALES = ["es", "en"], KEY = "lang";
+  const initial = (() => {
+    try { const s = localStorage.getItem(KEY); if (LOCALES.includes(s)) return s; } catch (e) {}
+    return (navigator.language || "es").toLowerCase().startsWith("es") ? "es" : "en";
+  })();
+  let lang = initial;
+  document.documentElement.lang = lang;                       // lo antes posible, antes de pintar
+  const dicts = {}, subs = [];
+  const load = l => dicts[l] ? Promise.resolve(dicts[l]) : fetch(`i18n/${l}.json`, { cache: "no-cache" })   // revalida: sin esto el navegador puede servir un diccionario viejo
+   .then(r => r.json()).then(d => (dicts[l] = d));
+  const get = (d, key) => key.split(".").reduce((o, k) => (o == null ? o : o[k]), d);
+  // t("exp.intro", { n: 6 }) → texto de interfaz; si falta en inglés, cae al español
+  const t = (key, vars) => {
+    const v = get(dicts[lang], key) ?? get(dicts.es, key) ?? key;
+    return typeof v === "string" && vars ? v.replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? "") : v;
+  };
+  // L(campo) → contenido: acepta "texto" o { es, en }
+  const L = v => (v && typeof v === "object" && !Array.isArray(v) && "es" in v) ? (v[lang] ?? v.es) : v;
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+
+  // Aplica los textos marcados en el HTML y avisa a cada sección para que se vuelva a pintar
+  const apply = () => {
+    const root = document.documentElement;
+    root.lang = lang;
+    document.title = t("meta.title");
+    document.querySelector('meta[name="description"]')?.setAttribute("content", t("meta.description"));
+    document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = t(el.dataset.i18n); });
+    document.querySelectorAll("[data-i18n-attr]").forEach(el => el.dataset.i18nAttr.split(";").forEach(pair => {
+      const [attr, key] = pair.split(":"); el.setAttribute(attr.trim(), t(key.trim()));
+    }));
+    document.querySelectorAll("[data-i18n-heading]").forEach(el => {             // ["texto", "acento"]
+      const [a, b] = t(el.dataset.i18nHeading); el.innerHTML = `${esc(a)} <em class="s">${esc(b)}</em>`;
+    });
+    document.querySelectorAll(".lang-switch button").forEach(b => b.setAttribute("aria-pressed", b.lang === lang));
+    subs.forEach(fn => fn(lang));
+  };
+  const set = async l => {
+    if (!LOCALES.includes(l)) return;
+    await load(l); lang = l;
+    try { localStorage.setItem(KEY, l); } catch (e) {}
+    apply();
+  };
+  return {
+    get lang() { return lang; }, t, L, esc,
+    on: fn => subs.push(fn),                                    // cada sección registra su render(lang)
+    start: () => Promise.all([load("es"), load(lang)]).then(apply)
+      .catch(err => console.error("i18n: no se pudieron cargar los diccionarios (¿abres el archivo sin servidor?)", err)),
+    set,
+  };
+})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Lato:wght@400;700&family=Manrope:wght@400;500;600;700&family=DM+Sans:opsz,wght@9..40,400..700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Outfit:wght@400;500;600;700&family=Sora:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=Geist:wght@400;500;600;700&family=Bricolage+Grotesque:opsz,wght@12..96,400..700&family=Poppins:wght@400;500;600;700&family=Montserrat:wght@400;500;600;700&family=Work+Sans:wght@400;500;600;700&family=Syne:wght@500;600;700&family=Instrument+Serif:ital@0;1&family=Playfair+Display:ital,wght@1,400;1,500&family=Fraunces:ital,opsz,wght@1,9..144,400&family=DM+Serif+Display:ital@1&family=Cormorant+Garamond:ital,wght@1,500&family=Lora:ital,wght@1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  /* Opción 2 — una sola firma: el movimiento de la foto.
+     Todo lo demás es tipografía, espacio y contenido. */
+  :root {
+    /* Paleta elegida (dic 2026): Medianoche y champán */
+    --bg: #0A0A0E; --surface: #141419; --primary: #22202B; --accent: #E2C79C; --text: #F1ECE4; --muted: #918B83;
+    --ok: #3DDC97;
+    --line: color-mix(in srgb, var(--text) 10%, transparent);
+    /* Texto secundario: --muted aclarado hacia --text para que lo pequeño se lea bien (~9:1 sobre --bg) */
+    --soft: color-mix(in srgb, var(--muted) 62%, var(--text));
+    /* Tipografía elegida (dic 2026): Geist + Cormorant Garamond cursiva + JetBrains Mono */
+    --sans: "Geist", system-ui, sans-serif;
+    --serif: "Cormorant Garamond", serif;
+    --mono: "JetBrains Mono", ui-monospace, monospace;
+    --shell: min(1240px, calc(100% - 48px));
+    --ease: cubic-bezier(.16, .8, .25, 1);
+    /* Ajustes por fuente (los cambia el panel de pruebas) */
+    --hw: 600; --h2w: 500; --ls: -.05em;
+    --serif-style: italic; --serif-w: 500; --serif-size: 1.12em; --serif-ls: -.01em;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html { scroll-behavior: smooth; }
+  body { background: var(--bg); color: var(--text); font-family: var(--sans); -webkit-font-smoothing: antialiased; }
+  a { color: inherit; text-decoration: none; }
+  .mono { font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: .1em; color: var(--soft); }
+  em.s { font-family: var(--serif); font-style: var(--serif-style); font-weight: var(--serif-w); letter-spacing: var(--serif-ls); color: var(--accent); }
+
+  /* ---------- Hero ---------- */
+  .hero { position: relative; min-height: 100vh; overflow: hidden; isolation: isolate; display: flex; flex-direction: column; }
+
+  /* La firma: el blur horizontal de la foto se extiende detrás del titular */
+  .streaks { position: absolute; inset: 0; z-index: -3; overflow: hidden; --ph: max(66vw, 100vh);   /* alto con que se pinta la foto cuadrada (object-fit: cover) */ --dy: calc((100vh - var(--ph)) * .36 + var(--ph) / 2 - 50vh); }
+  /* streaks.webp (8 KB) ya trae el blur horneado: sin filtros en tiempo real */
+  .streaks .rot { position: absolute; inset: 0; transform: translateX(var(--sx, 0px)); will-change: transform; }
+  .streaks .rot img { position: absolute; left: 50%; top: 50%; width: 140vw; height: var(--ph); object-fit: fill;
+    transform: translate(-50%, calc(-50% + var(--dy)));
+    -webkit-mask-image: linear-gradient(180deg, transparent, #000 18%, #000 82%, transparent); mask-image: linear-gradient(180deg, transparent, #000 18%, #000 82%, transparent); }
+  .photo { position: absolute; top: 0; right: 0; bottom: 0; width: 66%; z-index: -2;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0%, rgba(0,0,0,.25) 18%, rgba(0,0,0,.7) 36%, #000 55%);
+    mask-image: linear-gradient(90deg, transparent 0%, rgba(0,0,0,.25) 18%, rgba(0,0,0,.7) 36%, #000 55%); }
+  .photo img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 36%; display: block; }
+  /* Oscurece detrás del texto para que el contraste no dependa de la foto */
+  .grade { position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background:
+      radial-gradient(60% 55% at 22% 58%, color-mix(in srgb, var(--bg) 78%, transparent) 0%, transparent 74%),
+      linear-gradient(180deg, var(--bg) 0%, color-mix(in srgb, var(--bg) 35%, transparent) 14%, transparent 30%, transparent 68%, var(--bg) 100%),
+      radial-gradient(120% 90% at 60% 45%, transparent 55%, color-mix(in srgb, var(--bg) 55%, transparent) 100%); }
+  .grade::after { content: ""; position: absolute; inset: 0; background: var(--primary); mix-blend-mode: color; opacity: .22; }
+
+  /* ---------- Accesibilidad ---------- */
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+  .skip { position: absolute; left: 16px; top: -60px; z-index: 30; padding: 10px 16px; border-radius: 8px; background: var(--text); color: var(--bg); font-weight: 500; transition: top .2s; }
+  .skip:focus { top: 16px; }
+  main:focus { outline: none; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+  .btn:focus-visible, .dock a:focus-visible { outline-offset: 2px; }
+
+  /* ---------- Cabecera (fuera del hero en el HTML, encima de él en pantalla) ---------- */
+  .site-header { position: absolute; top: 0; left: 50%; transform: translateX(-50%); z-index: 3;
+    width: var(--shell); display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 22px 0 18px; border-bottom: 1px solid var(--line); }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand-mark { width: 34px; height: 34px; border-radius: 9px; display: grid; place-items: center; font-weight: 600; font-size: 13px; letter-spacing: -.02em;
+    border: 1px solid color-mix(in srgb, var(--text) 22%, transparent); background: color-mix(in srgb, var(--surface) 50%, transparent); }
+  .brand b { display: block; font-weight: 500; font-size: 15px; }
+  .brand small { display: block; margin-top: 2px; font-family: var(--sans); font-size: 13px; letter-spacing: 0; text-transform: none; color: color-mix(in srgb, var(--text) 80%, var(--muted)); }
+  .location { display: flex; align-items: center; gap: 12px; font-size: 13px; color: var(--soft); }
+  .location time { font-family: var(--mono); font-size: 12px; color: var(--text); }
+  .talk { justify-self: end; font-size: 14px; font-weight: 500; padding-bottom: 4px; border-bottom: 1px solid var(--text); display: flex; gap: 14px; transition: color .2s, border-color .2s; }
+  .talk:hover { color: var(--accent); border-color: var(--accent); }
+  /* Área táctil ≥ 44 px sin cambiar el aspecto: un pseudo-elemento invisible amplía la zona de clic */
+  .talk, .more, .lang-switch button { position: relative; }
+  .talk::before, .more::before { content: ""; position: absolute; inset: -12px -6px -10px; }
+  .lang-switch button::before { content: ""; position: absolute; inset: -9px 0; }
+  .head-end { justify-self: end; display: flex; align-items: center; gap: 20px; }
+  /* Selector de idioma: dos botones con aria-pressed; cada nombre en su propio idioma */
+  .lang-switch { display: flex; padding: 2px; border: 1px solid var(--line); border-radius: 999px; }
+  .lang-switch button { min-width: 36px; min-height: 28px; padding: 0 10px; border: 0; border-radius: 999px; background: transparent; cursor: pointer;
+    font-family: var(--mono); font-size: 12px; letter-spacing: .08em; color: var(--soft); transition: color .2s, background .2s; }
+  .lang-switch button:hover { color: var(--text); }
+  .lang-switch button[aria-pressed="true"] { color: var(--text); background: color-mix(in srgb, var(--text) 12%, transparent); }
+
+  /* ---------- Contenido del hero ---------- */
+  .content { width: var(--shell); margin: 0 auto; flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 120px 0 150px; }
+  .status { display: inline-flex; align-items: center; gap: 10px; margin-bottom: 26px; }
+  .status .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--ok); }
+  h1 { font-size: clamp(44px, 6.4vw, 92px); line-height: .98; font-weight: var(--hw); letter-spacing: var(--ls); max-width: 11ch; }
+  h1 .l2 { display: inline-block; font-family: var(--serif); font-style: var(--serif-style); font-weight: var(--serif-w); letter-spacing: var(--serif-ls); font-size: var(--serif-size); line-height: .9; color: var(--accent); }
+  /* Sobre la foto el texto apagado no alcanza AA: en el hero va más claro */
+  .hero .status { color: color-mix(in srgb, var(--text) 85%, var(--muted)); }
+  /* Datos rápidos bajo el lead: etiqueta + valor, como la ficha de Sobre mí */
+  .hero .proof { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 14px 0; margin: -10px 0 30px; max-width: 700px; }
+  .hero .proof li { display: grid; gap: 3px; padding: 0 22px; border-left: 1px solid color-mix(in srgb, var(--text) 16%, transparent); }
+  .hero .proof li:first-child { padding-left: 0; border-left: 0; }
+  .hero .proof strong { font-size: 16px; font-weight: 500; letter-spacing: -.005em; color: var(--text); }
+  .hero .proof span { font-size: 12.5px; color: color-mix(in srgb, var(--text) 62%, var(--muted)); }
+  .lead { color: color-mix(in srgb, var(--text) 80%, var(--muted)); font-size: 17px; line-height: 1.6; max-width: 40ch; margin: 28px 0 32px; }
+  .actions { display: flex; gap: 10px; flex-wrap: wrap; }
+  .btn { font-size: 14px; font-weight: 500; padding: 11px 18px; border-radius: 10px; display: inline-flex; gap: 10px; align-items: center; transition: background .2s, border-color .2s, transform .2s; }
+  .btn.primary { background: var(--text); color: var(--bg); }
+  .btn.primary:hover { background: color-mix(in srgb, var(--text) 82%, var(--bg)); }
+  .btn.ghost { border: 1px solid var(--line); background: color-mix(in srgb, var(--surface) 45%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+  .btn.ghost:hover { border-color: color-mix(in srgb, var(--text) 25%, transparent); }
+  .btn span { transition: transform .2s; } .btn:hover span { transform: translateX(3px); }
+
+  /* Entrada única del titular: llega en la misma dirección que el blur */
+  #title .w { display: inline-block; white-space: nowrap; }
+  #title .ch { display: inline-block; }
+  #title.run .ch { animation: arrive 1s var(--ease) both; animation-delay: calc(var(--c) * 22ms + 120ms); }
+  @keyframes arrive {
+    from { opacity: 0; filter: blur(8px); transform: translateX(-60px) skewX(-8deg) scaleX(1.25); }
+    60% { opacity: 1; filter: blur(0); }
+    to { opacity: 1; filter: blur(0); transform: none; } }
+  .fade { animation: fade .8s var(--ease) both; animation-delay: var(--d, .9s); }
+  @keyframes fade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+  /* ---------- Secciones ---------- */
+  section.block { padding: 140px 0; border-top: 1px solid var(--line); }
+  @media (min-width: 861px) {
+    .hero { min-height: 84vh; }   /* deja asomar el inicio de Experiencia: invita a bajar */
+    .content { padding-bottom: 110px; }
+    #experiencia { padding-top: 64px; }
+  }
+  .inner { width: var(--shell); margin: 0 auto; }
+  .head { display: grid; grid-template-columns: 220px 1fr; gap: 24px; align-items: baseline; margin-bottom: 56px; }
+  h2 { font-size: clamp(32px, 4.2vw, 56px); font-weight: var(--h2w); letter-spacing: calc(var(--ls) * .9); line-height: 1.02; }
+  h2 em.s { font-size: calc(var(--serif-size) * .98); }
+  /* El acento en serif se reserva para el hero, Contacto y la cita de Sobre mí; en el resto, titular a dos tonos */
+  .block:not(#contacto) h2 em.s { font-family: inherit; font-style: normal; font-weight: inherit; letter-spacing: inherit; font-size: inherit; color: var(--soft); }
+  .head p { color: var(--soft); max-width: 52ch; line-height: 1.7; margin-top: 16px; }
+
+  /* ---------- Proyectos: escenario fijo (mobile-first) ---------- */
+  .work .cases { list-style: none; padding: 0; display: grid; gap: 64px; }
+  .case { display: grid; gap: 14px; scroll-margin-top: 96px; }
+  .case-n { display: flex; gap: 10px; }
+  .case-n b { color: var(--accent); font-weight: 500; }
+  .case h3 { font-size: clamp(30px, 7vw, 44px); font-weight: var(--h2w); letter-spacing: calc(var(--ls) * .85); line-height: 1.04; }
+  .case h3 a:hover { color: var(--accent); }
+  .case-sum { color: var(--soft); line-height: 1.7; max-width: 58ch; }
+  .case-meta { display: flex; flex-wrap: wrap; gap: 6px 20px; font-size: 13px; color: var(--soft); }
+  .case-meta div { display: flex; gap: 6px; } .case-meta dt::after { content: ":"; } .case-meta dd { margin: 0; color: var(--text); }
+  .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; border-top: 1px solid var(--line); padding-top: 16px; margin-top: 4px; }
+  .metrics dd { margin: 0; }
+  .metrics b { display: block; font-size: 26px; font-weight: 500; letter-spacing: -.03em; }
+  .metrics span { font-size: 12px; color: var(--soft); }
+  .chips { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+  .chips li { font-size: 12px; color: var(--soft); padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; }
+  .case-links { display: flex; flex-wrap: wrap; gap: 12px 24px; margin-top: 6px; }
+  .case-private { display: inline-flex; align-items: center; gap: 8px; margin-top: 6px; }
+  .case-private svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .more { display: inline-flex; gap: 10px; align-items: center; font-size: 14px; font-weight: 500; border-bottom: 1px solid color-mix(in srgb, var(--text) 30%, transparent); padding-bottom: 4px; transition: border-color .2s; }
+  .more:hover { border-color: var(--accent); }
+  .more span { transition: transform .2s; } .more:hover span { transform: translateX(3px); }
+  .more.ext { color: var(--soft); border-color: var(--line); } .more.ext:hover { color: var(--text); }
+  .more.ext:hover span { transform: translate(2px, -2px); }
+
+  /* Arte del proyecto: imagen real si existe; si no, un marco de relleno */
+  .art { --a: var(--accent); --b: color-mix(in srgb, var(--accent) 35%, var(--primary)); position: relative; overflow: hidden; border-radius: 14px; border: 1px solid var(--line); aspect-ratio: 16 / 9;
+    background: radial-gradient(70% 80% at 18% 12%, color-mix(in srgb, var(--a) 55%, transparent), transparent 70%),
+                radial-gradient(60% 70% at 92% 100%, color-mix(in srgb, var(--b) 50%, transparent), transparent 70%),
+                color-mix(in srgb, var(--surface) 85%, var(--bg)); }
+  .art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  /* Portadas tipográficas: el dato o el flujo que define cada proyecto, sin fingir capturas.
+     Tamaños en cqi (ancho de la portada) para que escalen igual en el escenario y en el móvil. */
+  .art.cover { container-type: inline-size; display: flex; flex-direction: column; justify-content: flex-end; padding: 6%;   /* % y no cqi: el padding del propio contenedor no puede medirse a sí mismo */
+    background: radial-gradient(80% 90% at 12% 8%, color-mix(in srgb, var(--a) 22%, transparent), transparent 70%),
+                radial-gradient(70% 80% at 96% 100%, color-mix(in srgb, var(--b) 20%, transparent), transparent 70%),
+                color-mix(in srgb, var(--surface) 70%, var(--bg)); }
+  .cv { display: grid; gap: 3.4cqi; justify-items: start; }
+  .cv ul { list-style: none; padding: 0; margin: 0; }
+  .cv-k { font-family: var(--mono); font-size: max(11px, 2.1cqi); letter-spacing: .12em; text-transform: uppercase; color: var(--soft); }
+  .cv-big { display: flex; align-items: baseline; gap: 3cqi; line-height: .85; font-weight: var(--hw); letter-spacing: -.04em; }
+  .cv-from { font-size: 9cqi; color: var(--soft); }
+  .cv-arr { font-size: 6cqi; color: var(--soft); }
+  .cv-big em { font-family: var(--serif); font-style: var(--serif-style); font-weight: var(--serif-w); letter-spacing: var(--serif-ls); font-size: 24cqi; color: var(--accent); }
+  .cv-tags { display: flex; flex-wrap: wrap; gap: 1.4cqi; }
+  .cv-tags li, .cv-in li { font-size: max(11px, 2.3cqi); padding: 1.1cqi 2.4cqi; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--text) 22%, transparent); }
+  .cv-flow { display: flex; flex-direction: column; align-items: flex-start; gap: 1.6cqi; }   /* entradas arriba, resultado abajo: cabe a cualquier ancho */
+  .cv-in { display: flex; flex-wrap: wrap; gap: 1.6cqi; }
+  .cv-in li, .cv-out { white-space: nowrap; }
+  .cv-flow .cv-arr { line-height: 1; padding-left: 2cqi; }
+  .cv-in li { font-size: max(12px, 3cqi); }
+  .cv-out { font-size: 7cqi; font-weight: var(--h2w); letter-spacing: -.03em; line-height: 1; padding: 2.6cqi 3.6cqi; border-radius: 2.4cqi;
+    border: 1px solid color-mix(in srgb, var(--accent) 60%, transparent); color: var(--accent); background: color-mix(in srgb, var(--accent) 8%, transparent); }
+  .cv-lock { width: 7cqi; height: 7cqi; fill: none; stroke: var(--accent); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .cv-checks { justify-self: stretch; border-top: 1px solid var(--line); }
+  .cv-checks li { display: flex; justify-content: space-between; align-items: baseline; gap: 3cqi; padding: 2.6cqi 0; border-bottom: 1px solid var(--line);
+    font-size: max(13px, 4cqi); font-weight: 500; letter-spacing: -.015em; }
+  .cv-ok { flex: none; font-family: var(--mono); font-size: max(10px, 2cqi); font-weight: 400; letter-spacing: .1em; text-transform: uppercase; color: var(--ok); }
+  .cv-cols { justify-self: stretch; display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 1.8cqi; }
+  .cv-cols li { display: grid; gap: 1.4cqi; align-content: start; min-height: 24cqi; padding: 3cqi; border-radius: 2cqi; border: 1px solid var(--line);
+    background: color-mix(in srgb, var(--bg) 35%, transparent); }
+  .cv-cols li.on { border-color: color-mix(in srgb, var(--accent) 55%, transparent); }
+  .cv-cols b { font-size: max(12px, 3.6cqi); font-weight: 500; letter-spacing: -.015em; }
+  .cv-cols span { font-size: max(11px, 2.2cqi); line-height: 1.4; color: var(--soft); }
+  .art .win { position: absolute; left: 12%; right: 12%; top: 16%; bottom: -6%; border-radius: 8px 8px 0 0; border: 1px solid color-mix(in srgb, var(--text) 22%, transparent);
+    background: color-mix(in srgb, var(--bg) 70%, transparent); transition: transform .6s var(--ease); }
+  .art .win::before { content: ""; position: absolute; left: 10px; top: 9px; width: 30px; height: 6px;
+    background: radial-gradient(circle 3px at 3px 3px, color-mix(in srgb, var(--text) 25%, transparent) 98%, transparent) 0 0 / 11px 6px repeat-x; }
+  .art .win i { position: absolute; left: 8%; height: 6px; border-radius: 3px; background: color-mix(in srgb, var(--text) 18%, transparent); }
+  .art .win i:nth-child(1) { top: 28%; width: 46%; height: 12px; background: color-mix(in srgb, var(--text) 40%, transparent); }
+  .art .win i:nth-child(2) { top: 44%; width: 62%; } .art .win i:nth-child(3) { top: 52%; width: 38%; }
+  .art .win i:nth-child(4) { top: 66%; width: 22%; height: 18px; border-radius: 5px; background: color-mix(in srgb, var(--a) 70%, transparent); }
+  .art.phone .win { left: 36%; right: 36%; top: 10%; bottom: -10%; border-radius: 18px 18px 0 0; }
+  .art.phone .win::before { left: 50%; transform: translateX(-50%); width: 22px; height: 4px; border-radius: 2px; top: 8px; background: color-mix(in srgb, var(--text) 25%, transparent); }
+  .stage-wrap { display: none; }
+  /* Móvil: sin portadas en los casos (acorta la página casi una pantalla); en escritorio viven en el escenario fijo */
+  .case .art { display: none; }
+
+  /* Archivo: proyectos menores en lista compacta */
+  .archive { margin-top: 96px; }
+  .archive h3 { margin-bottom: 14px; }
+  .archive ul { list-style: none; padding: 0; border-top: 1px solid var(--line); }
+  .archive li { border-bottom: 1px solid var(--line); }
+  .archive .row { display: grid; grid-template-columns: 1fr auto; gap: 4px 16px; padding: 16px 0; align-items: baseline; }
+  .archive .t { font-size: 17px; font-weight: 500; letter-spacing: -.01em; }
+  .archive .d { grid-column: 1; font-size: 13px; color: var(--soft); }
+  .archive .y { grid-row: 1; grid-column: 2; }
+  .archive .go { display: none; }
+  .archive a.row:hover .t { color: var(--accent); }
+
+  @media (min-width: 861px) {
+    .work-cols { display: grid; grid-template-columns: 1fr 1.05fr; gap: clamp(40px, 5vw, 80px); align-items: start; }
+    .stage-wrap { display: flex; flex-direction: column; gap: 18px; position: sticky; top: max(96px, 12vh); height: min(calc(100vh - max(96px, 12vh) - 112px), 560px); }
+    .stage { position: relative; flex: 1; display: block; }
+    .stage .art { position: absolute; inset: 0; aspect-ratio: auto; opacity: 0; transform: translateX(-3%);
+      transition: opacity .6s var(--ease), transform .9s var(--ease); }
+    .stage .art.past { transform: translateX(3%); }
+    .stage .art.on { opacity: 1; transform: none; }
+    /* En el escenario la portada es grande: todo un poco más presente */
+    .stage .art.cover { padding: 7%; }
+    .stage .cv { gap: 4.4cqi; }
+    .stage .cv-k { font-size: 2.6cqi; }
+    .stage .cv-from { font-size: 12cqi; }
+    .stage .cv-arr { font-size: 8cqi; }
+    .stage .cv-big em { font-size: 34cqi; }
+    .stage .cv-tags li { font-size: 2.8cqi; }
+    .stage .cv-in li { font-size: 3.8cqi; }
+    .stage .cv-out { font-size: 9cqi; }
+    .stage .cv-lock { width: 9cqi; height: 9cqi; }
+    .stage .cv-checks li { font-size: 5.2cqi; padding: 3.4cqi 0; }
+    .stage .cv-ok { font-size: 2.4cqi; }
+    .stage .cv-cols li { min-height: 36cqi; padding: 3.6cqi; }
+    .stage .cv-cols b { font-size: 4.6cqi; }
+    .stage .cv-cols span { font-size: 2.8cqi; }
+    .stage:hover .art.on .win { transform: translateY(-6px); }
+    .stage-tag { position: absolute; left: 18px; top: 16px; z-index: 2; color: var(--text); pointer-events: none;
+      padding: 6px 10px; border-radius: 8px; background: color-mix(in srgb, var(--bg) 55%, transparent); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+    .rail ol { list-style: none; padding: 0; display: flex; gap: 8px; }
+    .rail li { flex: 1; }
+    .rail a { display: block; padding-top: 10px; border-top: 2px solid var(--line); color: var(--soft); font-family: var(--mono); font-size: 12px; letter-spacing: .1em; transition: color .2s, border-color .3s; }
+    .rail a:hover { color: var(--text); border-color: color-mix(in srgb, var(--text) 35%, transparent); }
+    .rail a[aria-current] { color: var(--text); border-color: var(--text); }
+    .rail .nm { opacity: 0; transition: opacity .2s; margin-left: 6px; text-transform: none; letter-spacing: 0; font-family: var(--sans); font-size: 12px; }
+    .rail a[aria-current] .nm, .rail a:hover .nm { opacity: 1; }
+
+    .work .cases { gap: 0; }
+    .case { min-height: calc(100vh - max(96px, 12vh) - 112px); align-content: center; padding: 24px 0; transition: opacity .5s var(--ease); }
+    .js .case:not(.on):not(:focus-within) { opacity: .28; }
+    .case .art { display: none; }
+
+    .archive { margin-top: 140px; }
+    .archive .row { grid-template-columns: 90px minmax(0, 1fr) minmax(0, 2fr) minmax(0, .8fr) 24px; gap: 24px; padding: 20px 0; }
+    .archive .y { grid-row: auto; grid-column: 1; }
+    .archive .d { grid-column: auto; }
+    .archive .go { display: block; color: var(--soft); transition: transform .2s, color .2s; }
+    .archive a.row:hover .go { color: var(--accent); transform: translate(2px, -2px); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .stage .art, .stage .art.past { transform: none !important; transition: opacity .01s !important; }
+    .case { transition: none !important; }
+  }
+
+  /* ---------- Experiencia: lista editorial (mobile-first) ---------- */
+  .xp-role { font-size: 22px; font-weight: 500; letter-spacing: -.02em; line-height: 1.2; }
+  .xp-org { color: var(--soft); font-size: 14px; margin-top: 4px; }
+  .xp-org a { color: var(--text); border-bottom: 1px solid var(--line); } .xp-org a:hover { border-color: var(--accent); }
+  .xp-sum { color: var(--soft); line-height: 1.6; max-width: 60ch; margin-top: 10px; }
+  .xp-hl { list-style: none; padding: 0; margin-top: 14px; display: grid; gap: 8px; max-width: 60ch; }
+  .xp-hl li { position: relative; padding-left: 18px; line-height: 1.6; font-size: 15px; }
+  .xp-hl li::before { content: ""; position: absolute; left: 0; top: .72em; width: 8px; height: 1px; background: var(--accent); }
+  .xp-stack { margin-top: 12px; font-size: 13px; line-height: 1.6; color: var(--soft); max-width: 70ch; }
+  .xp-stack span { color: var(--text); }
+  .xp-proj { margin-top: 14px; font-size: 14px; color: var(--soft); }
+  .xp-proj a { color: var(--text); border-bottom: 1px solid color-mix(in srgb, var(--accent) 60%, transparent); transition: border-color .2s, color .2s; }
+  .xp-proj a:hover { color: var(--accent); border-color: var(--accent); }
+  .now { display: inline-flex; align-items: center; gap: 6px; font-family: var(--mono); font-size: 11px; letter-spacing: .1em; text-transform: uppercase;
+    color: var(--text); padding: 3px 8px; border-radius: 999px; border: 1px solid var(--line); vertical-align: middle; margin-left: 8px; }
+  .now::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--ok); }
+  .xp-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; align-items: center; margin-top: 40px; }
+
+  /* Lista: fechas a la izquierda en escritorio, apiladas en móvil */
+  .xp-list { list-style: none; padding: 0; border-top: 1px solid var(--line); }
+  .xp-list > li { display: grid; gap: 10px; padding: 28px 0; border-bottom: 1px solid var(--line); }
+  .xp-when { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; }
+  .xp-when .dur { font-size: 12px; color: var(--soft); }
+
+  @media (min-width: 861px) {
+    .xp-list > li { grid-template-columns: 220px 1fr; gap: 24px; padding: 32px 0; }
+    .xp-when { flex-direction: column; gap: 6px; }
+  }
+
+  /* ---------- Habilidades: por categoría (mobile-first) ---------- */
+  .sk-key { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 10px 28px; margin-bottom: 28px; font-size: 13px; color: var(--soft); }
+  .sk-key li { display: flex; align-items: center; gap: 10px; }
+  .sk-key .sw { width: 28px; height: 18px; padding: 0; }
+  .sk-list { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+  .sk { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; line-height: 1; padding: 8px 13px 8px 11px; border-radius: 999px; white-space: nowrap; }
+  .ic { width: 16px; height: 16px; flex: none; fill: currentColor; }
+  .ic.st { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .sk.d { color: var(--text); background: color-mix(in srgb, var(--surface) 75%, var(--bg)); border: 1px solid color-mix(in srgb, var(--text) 22%, transparent); }
+  .sk.e { color: var(--soft); border: 1px dashed color-mix(in srgb, var(--text) 26%, transparent); }
+  .sk-div { align-self: center; font-family: var(--mono); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--soft);
+    padding: 0 2px 0 12px; margin-left: 4px; border-left: 1px solid var(--line); line-height: 28px; }
+  .sk-used { margin-top: 12px; font-size: 13px; color: var(--soft); }
+  .sk-used a { color: var(--text); border-bottom: 1px solid var(--line); } .sk-used a:hover { border-color: var(--accent); }
+  .sk-cats { border-top: 1px solid var(--line); }
+  .sk-row { display: grid; gap: 14px; padding: 24px 0; border-bottom: 1px solid var(--line); }
+
+  /* Además del código: cómo trabajo (con pruebas) + aprendiendo ahora + idiomas */
+  .soft { display: grid; gap: 20px; margin-top: 96px; padding-top: 32px; border-top: 1px solid var(--line); }
+  .practices { list-style: none; padding: 0; display: grid; border-top: 1px solid var(--line); }
+  .practices li { padding: 22px 0; border-bottom: 1px solid var(--line); }
+  .practices h4, .learn b { font-size: 17px; font-weight: 500; letter-spacing: -.01em; }
+  .practices p, .learn p { color: var(--soft); line-height: 1.65; margin-top: 6px; max-width: 52ch; font-size: 15px; }
+  .practices .proof { color: var(--text); font-size: 13px; margin-top: 12px; }
+  .practices .proof a { border-bottom: 1px solid var(--line); } .practices .proof a:hover { border-color: var(--accent); }
+  .practices .proof span[aria-hidden] { color: var(--accent); }
+  .soft-foot { display: grid; gap: 36px; }
+  .practices + .soft-foot { margin-top: 40px; }
+  .soft-foot h4 { margin-bottom: 14px; }
+  .learn { list-style: none; padding: 0; display: grid; gap: 18px; }
+  .learn li { display: grid; grid-template-columns: 22px 1fr; gap: 12px; }
+  .learn .ic { margin-top: 3px; }
+  .learn .mono { display: block; margin-top: 4px; }
+  .langs { list-style: none; padding: 0; display: grid; gap: 14px; }
+  .langs b { font-size: 17px; font-weight: 500; letter-spacing: -.01em; }
+  .langs p { color: var(--soft); font-size: 14px; line-height: 1.6; margin-top: 4px; max-width: 52ch; }
+  .langs .cert { color: var(--text); border-bottom: 1px solid var(--line); } .langs .cert:hover { border-color: var(--accent); }
+  .lvl { display: inline-block; font-family: var(--mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; padding: 3px 7px; margin-left: 8px;
+    border-radius: 6px; border: 1px solid var(--line); color: var(--text); vertical-align: 2px; }
+
+  @media (min-width: 861px) {
+    .sk-row { grid-template-columns: 220px 1fr; gap: 24px; padding: 28px 0; align-items: baseline; }
+    .sk-row h3 { padding-top: 10px; }
+    .soft { grid-template-columns: 220px 1fr; gap: 24px; margin-top: 120px; }
+    .practices { grid-template-columns: 1fr 1fr; column-gap: 48px; }
+    .soft-foot { grid-template-columns: 1fr 1fr; column-gap: 48px; }
+    .learn { grid-template-columns: 1fr; }
+  }
+  @media (min-width: 1100px) {
+    .sk-cats { display: grid; grid-template-columns: 1fr 1fr; column-gap: 56px; border-top: 0; }
+    .sk-row { grid-template-columns: 1fr; gap: 12px; padding: 22px 0; border-top: 1px solid var(--line); border-bottom: 0; align-items: start; }
+    .sk-row h3 { padding-top: 0; }
+  }
+
+  /* Sobre mí: entrevista (mobile-first) */
+  .ab-bio p { color: var(--soft); line-height: 1.75; max-width: 54ch; }
+  .ab-bio p + p { margin-top: 16px; }
+  .ab-qa { display: grid; gap: 32px; margin-top: 48px; padding-top: 36px; border-top: 1px solid var(--line); }
+  .ab-qa h3 { font-size: 18px; font-weight: 500; letter-spacing: -.015em; line-height: 1.3; }
+  /* Cita destacada, como en una revista: la frase que mejor te define */
+  .ab-bio .ab-quote { font-family: var(--serif); font-style: var(--serif-style); font-weight: var(--serif-w); letter-spacing: var(--serif-ls);
+    color: var(--accent); font-size: clamp(30px, 4vw, 48px); line-height: 1.08; max-width: 24ch; margin: 36px 0 16px; text-wrap: balance; }
+  .ab-qa p { color: var(--soft); line-height: 1.7; margin-top: 10px; max-width: 46ch; }
+  .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0 24px; margin-top: 48px; }
+  .facts div { padding: 14px 0; border-top: 1px solid var(--line); }
+  .facts dt { font-family: var(--mono); font-size: 11.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--soft); }
+  .facts dd { margin: 6px 0 0; font-size: 15px; }
+
+  @media (min-width: 861px) {
+    .ab-col { margin-left: 244px; }
+    .ab-qa { grid-template-columns: 1fr 1fr; gap: 44px 56px; }
+  }
+
+  /* Contacto: directorio (mobile-first) */
+  #contacto { padding-bottom: 200px; }
+  .ct-d { display: grid; gap: 48px; }
+  .ct-main { display: grid; gap: 14px; align-content: start; justify-items: start; }
+  .ct-email { font-size: clamp(24px, 6.4vw, 44px); font-weight: var(--h2w); letter-spacing: -.035em; line-height: 1.1; overflow-wrap: anywhere;
+    border-bottom: 1px solid color-mix(in srgb, var(--text) 25%, transparent); transition: color .2s, border-color .2s; }
+  .ct-email:hover { color: var(--accent); border-color: var(--accent); }
+  .ct-actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 8px 0 10px; }
+  .ct-actions .copy { font-size: 14px; color: var(--text); padding: 11px 18px; border-radius: 10px; }
+  .ct-status { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: 14px; color: color-mix(in srgb, var(--text) 85%, var(--muted)); }
+  .ct-status.sub { color: var(--soft); padding-left: 18px; margin-top: -10px; }
+  .dot-ok { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 0 4px color-mix(in srgb, var(--ok) 18%, transparent); }
+  .dot-ok.off { background: var(--muted); box-shadow: none; }
+  .ct-clock { font-size: 13px; color: var(--soft); padding-left: 18px; margin-top: -10px; }
+  .ct-clock time { color: var(--text); font-variant-numeric: tabular-nums; }
+  .ct-dir { list-style: none; padding: 0; border-top: 1px solid var(--line); }
+  .ct-dir li { border-bottom: 1px solid var(--line); }
+  .ct-dir .row { display: grid; grid-template-columns: 1fr auto; gap: 4px 16px; align-items: center; padding: 18px 0; }
+  .ct-dir .row .mono { grid-column: 1 / -1; }
+  .ct-dir .v { font-size: 18px; letter-spacing: -.01em; overflow-wrap: anywhere; }
+  .ct-dir a.row:hover .v, .ct-dir a.v:hover { color: var(--accent); }
+  .ct-dir .go { color: var(--soft); transition: transform .2s, color .2s; }
+  .ct-dir a.row:hover .go { color: var(--accent); transform: translate(2px, -2px); }
+  .copy { font: inherit; font-size: 13px; color: var(--text); background: transparent; border: 1px solid var(--line); border-radius: 999px; padding: 7px 14px; cursor: pointer;
+    transition: border-color .2s; white-space: nowrap; }
+  .copy:hover { border-color: color-mix(in srgb, var(--text) 35%, transparent); }
+
+  @media (min-width: 861px) {
+    .ct-col { margin-left: 244px; }
+    .ct-d { grid-template-columns: 1.5fr 1fr; gap: 64px; align-items: start; }
+    .ct-dir .row { grid-template-columns: 90px 1fr auto; gap: 20px; padding: 20px 0; }
+    .ct-dir .row .mono { grid-column: auto; }
+    .ct-dir .v { font-size: 17px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .ct-dir .go { transition: none; } }
+
+  footer { width: var(--shell); margin: 0 auto; padding: 26px 0 120px; border-top: 1px solid var(--line); display: flex; justify-content: space-between; gap: 16px; }
+
+  /* Aparición simple al entrar en pantalla */
+  /* Solo se oculta si hay JS: sin JS el contenido se ve igual */
+  .js .reveal { opacity: 0; transform: translateY(16px); transition: opacity .8s var(--ease), transform .8s var(--ease); }
+  .js .reveal.in { opacity: 1; transform: none; }
+
+  /* ---------- Dock ---------- */
+  .dock { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 5; display: flex; align-items: center; gap: 4px; padding: 6px;
+    border-radius: 18px; background: color-mix(in srgb, var(--surface) 70%, transparent); border: 1px solid var(--line);
+    backdrop-filter: blur(18px) saturate(1.3); -webkit-backdrop-filter: blur(18px) saturate(1.3); box-shadow: 0 18px 40px #0008; }
+  .dock a { width: 64px; height: 52px; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px; color: var(--soft); transition: background .2s, color .2s; }
+  .dock a:hover { color: var(--text); background: color-mix(in srgb, var(--text) 6%, transparent); }
+  .dock a.on { color: var(--text); background: color-mix(in srgb, var(--text) 9%, transparent); }
+  .dock svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .dock .sep { width: 1px; height: 28px; background: var(--line); margin: 0 6px; }
+  .dock { transition: transform .35s var(--ease), opacity .35s var(--ease); }
+  .dock.hide:not(:focus-within) { transform: translate(-50%, calc(100% + 30px)); opacity: 0; pointer-events: none; }
+  @media (min-width: 861px) {
+    /* En escritorio: barra compacta arriba, con texto, que aparece al subir (no tapa el final de la lectura) */
+    .dock { top: 14px; bottom: auto; padding: 5px; border-radius: 14px; }
+    .dock a { width: auto; height: 38px; flex-direction: row; gap: 8px; padding: 0 12px; border-radius: 10px; font-size: 13px; white-space: nowrap; }
+    .dock svg { width: 15px; height: 15px; }
+    .dock .sep { height: 20px; }
+    .dock.hide:not(:focus-within) { transform: translate(-50%, calc(-100% - 30px)); }
+  }
+
+  /* ---------- Panel de pruebas (no es parte del diseño) ---------- */
+  .lab { position: fixed; right: 12px; top: 84px; z-index: 20; width: 260px; max-height: calc(100vh - 110px); overflow: auto;
+    background: #0d0d10f2; color: #ddd; border: 1px solid #2a2a30; border-radius: 12px; font: 12px/1.4 system-ui, sans-serif; }
+  .lab summary { cursor: pointer; padding: 10px 12px; color: #eee; font-weight: 600; list-style: none; display: flex; justify-content: space-between; }
+  .lab summary::after { content: "−"; color: #888; } .lab:not([open]) summary::after { content: "+"; }
+  .lab .body { padding: 0 12px 12px; display: grid; gap: 6px; }
+  .lab .lbl { color: #888; font-size: 11px; margin-top: 8px; text-transform: uppercase; letter-spacing: .08em; }
+  .lab .opts { display: grid; gap: 4px; }
+  .lab .opts.two { grid-template-columns: 1fr 1fr; }
+  .lab button { background: #18181c; color: #ddd; border: 1px solid #2c2c33; border-radius: 8px; padding: 6px 8px; cursor: pointer; text-align: left; font-size: 14px; }
+  .lab button:hover { border-color: #55555f; }
+  .lab button.on { border-color: #eee; background: #26262c; color: #fff; }
+  .lab .pal { display: flex; flex-direction: column; gap: 6px; font: 12px system-ui, sans-serif; }
+  .lab .sw { display: flex; height: 16px; border-radius: 4px; overflow: hidden; border: 1px solid #ffffff1a; }
+  .lab .sw i { flex: 1; } .lab .sw i:nth-child(4) { flex: 1.6; }
+  .lab .now { margin-top: 10px; padding: 8px; border-radius: 8px; background: #18181c; color: #bbb; font-size: 11px; }
+  .lab .row { display: flex; gap: 4px; } .lab .row button { flex: 1; text-align: center; font-size: 12px; }
+
+  @media (max-width: 860px) {
+    .lab { top: auto; bottom: 80px; right: 8px; width: 230px; max-height: 55vh; }
+    :root { --shell: calc(100% - 32px); }
+    .site-header { grid-template-columns: 1fr auto; }
+    .location, .brand small { display: none; }
+    .photo { width: 100%; height: 62vh; -webkit-mask-image: linear-gradient(180deg, #000 50%, transparent 100%); mask-image: linear-gradient(180deg, #000 50%, transparent 100%); }
+    .photo img { object-position: 62% 30%; }
+    .streaks { --ph: 62vh; --dy: -19vh; -webkit-mask-image: linear-gradient(180deg, #000 40%, transparent 72%); mask-image: linear-gradient(180deg, #000 40%, transparent 72%); }
+    .streaks .rot img { width: 200vw; }
+    .grade { background: linear-gradient(180deg, color-mix(in srgb, var(--bg) 70%, transparent) 0%, transparent 18%, transparent 45%, color-mix(in srgb, var(--bg) 70%, transparent) 68%, var(--bg) 100%); }
+    .content { justify-content: flex-end; padding-top: 34vh; padding-bottom: 110px; }
+    .lead { margin: 22px 0 28px; }
+    .hero .proof { display: grid; gap: 5px; margin: -18px 0 18px; }
+    .hero .proof li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; padding: 0; border-left: 0; }
+    .hero .proof strong { font-size: 15px; }
+    section.block { padding: 72px 0; }
+    /* Móvil: menos altura total (chips y archivo más compactos) */
+    .sk { font-size: 13px; padding: 6px 10px 6px 9px; gap: 6px; }
+    .sk-row { padding: 18px 0; gap: 10px; }
+    .soft { margin-top: 56px; }
+    .work .cases { gap: 48px; }
+    .archive { margin-top: 64px; }
+    .ab-qa { gap: 24px; margin-top: 32px; padding-top: 28px; }
+    .head { grid-template-columns: 1fr; gap: 12px; }
+    .head { margin-bottom: 36px; }
+    footer { flex-direction: column; }
+    .dock { bottom: 12px; }
+    .dock a { width: 44px; gap: 0; }
+    .dock .t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    .dock .sep { margin: 0 2px; }
+  }
+  @media (max-width: 380px) {
+    .dock a { width: 40px; }
+    .dock .sep { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    #title .ch, .fade { animation: none !important; }
+    .js .reveal { opacity: 1; transform: none; transition: none; }
+    .streaks .rot { transform: none !important; }
+    .dock { transition: none; }
+  }
+</style>
+</head>
+<body>
+  <a class="skip" href="#main" data-i18n="a11y.skip">Saltar al contenido</a>
+
+  <header class="site-header">
+    <a class="brand" href="#top" aria-label="Olvin Ramos, inicio" data-i18n-attr="aria-label: a11y.home"><span class="brand-mark" aria-hidden="true">OR</span><span aria-hidden="true"><b>Olvin Ramos</b><small class="mono" data-i18n="header.role">Ingeniero de software</small></span></a>
+    <p class="location"><span data-i18n="header.location">Tegucigalpa, Honduras</span> <span class="sr-only" data-i18n="a11y.localTime">— hora local:</span><time id="clock">--:--</time></p>
+    <div class="head-end">
+      <div class="lang-switch" role="group" aria-label="Idioma / Language">
+        <button type="button" lang="es" aria-pressed="true"><span aria-hidden="true">ES</span><span class="sr-only">Español</span></button>
+        <button type="button" lang="en" aria-pressed="false"><span aria-hidden="true">EN</span><span class="sr-only">English</span></button>
+      </div>
+      <a class="talk" href="#contacto"><span data-i18n="header.talk">Hablemos</span> <span aria-hidden="true">↗</span></a>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+  <section class="hero" id="top" aria-labelledby="title">
+    <div class="streaks" aria-hidden="true"><div class="rot"><img src="streaks.webp" alt="" width="320" height="640" decoding="async"></div></div>
+    <div class="photo"><img src="foto-1254.webp" srcset="foto-sq-640.webp 640w, foto-1254.webp 1254w" sizes="(max-width: 860px) 100vw, 66vw"
+      width="1254" height="1254" fetchpriority="high" decoding="async" alt="Olvin de noche, bajo farolillos de colores" data-i18n-attr="alt: hero.photoAlt"></div>
+    <div class="grade" aria-hidden="true"></div>
+
+    <div class="content">
+      <p class="status mono fade" style="--d:.05s"><span class="dot" aria-hidden="true"></span><span data-i18n="hero.status">Disponible para empezar ya</span></p>
+      <h1 id="title" aria-label="Hola, soy Olvin. Lo construyo. Luego lo rompo."><span class="l1">Hola, soy Olvin.</span><br><span class="l2">Lo construyo. Luego lo rompo.</span></h1>
+      <p class="lead fade" data-i18n="hero.lead">Ingeniero de software: construyo backends y los pruebo de punta a punta, con experiencia en fintech, salud y seguros.</p>
+      <ul class="proof fade" style="--d:.95s" aria-label="Destacado" data-i18n-attr="aria-label: hero.proofLabel">
+        <li><strong data-i18n="hero.proof1">3+ años</strong> <span data-i18n="hero.proofK1">Desarrollo y QA</span></li>
+        <li><strong data-i18n="hero.proof2">Node.js, TypeScript, SQL</strong> <span data-i18n="hero.proofK2">Stack principal, más testing e IA</span></li>
+        <li><strong data-i18n="hero.proof3">Remoto o híbrido</strong> <span data-i18n="hero.proofK3">GMT−6, Tegucigalpa</span></li>
+      </ul>
+      <div class="actions fade" style="--d:1.05s">
+        <a class="btn primary" href="#experiencia"><span data-i18n="hero.ctaWork">Ver experiencia</span> <span aria-hidden="true">→</span></a>
+        <a class="btn ghost" href="#" data-cv data-i18n="hero.ctaCv">Descargar CV</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="experiencia" aria-labelledby="exp-title">
+    <div class="inner">
+      <div class="head reveal">
+        <p class="mono" data-i18n="exp.eyebrow">01 — Experiencia</p>
+        <div>
+          <h2 id="exp-title" data-i18n-heading="exp.title">Trayectoria <em class="s">profesional</em></h2>
+          <p id="exp-intro"></p>
+        </div>
+      </div>
+      <div id="exp-body"></div>
+      <div class="xp-foot">
+        <p class="mono"><span data-i18n="exp.updated">Última actualización</span> · <span id="exp-updated"></span></p>
+        <a class="more" href="#" data-cv><span data-i18n="exp.cv">Descargar CV completo</span> <span aria-hidden="true">↓</span><span class="sr-only" data-i18n="exp.pdf"> (PDF)</span></a>
+      </div>
+    </div>
+  </section>
+
+  <script>
+  /* ---------- Datos — en Astro: src/data/experience.ts (tipado) ----------
+     type Text = string | { es: string; en: string };
+     type Experience = {
+       company: Text; url?: string; role: Text;
+       type?: "permanent" | "contract" | "fulltime" | "parttime" | "freelance" | "internship";   // opcionales; se traducen en i18n/*.json
+       mode?: "remote" | "hybrid" | "onsite"; location?: Text;
+       start: `${number}-${number}`;  end?: `${number}-${number}`;       // "AAAA-MM"; sin end = puesto actual
+       summary: Text; highlights: Text[]; stack: string[];
+       projects?: string[];   // slugs de PROJECTS destacados: el detalle vive allí, aquí solo el resultado
+     } */
+  const EXPERIENCE = [
+    // Del CV. Tipo de contrato confirmado por ti. La modalidad (remoto/híbrido/presencial) aún falta: añádela si quieres que se muestre.
+    { company: "TCEvaluator", role: { es: "Ingeniero de software", en: "Software Engineer" }, type: "contract", start: "2026-04", end: "2026-11",
+      summary: { es: "Backend, QA e IA para TCE Analyst, una plataforma que extrae datos de expedientes académicos.",
+                 en: "Backend, QA and AI for TCE Analyst, a platform that extracts data from academic transcripts." },
+      highlights: [
+        { es: "Contribuí al backend (Node.js, Express, MySQL) con refactorizaciones y mejoras en consultas a la base de datos.",
+          en: "Contributed to the backend (Node.js, Express, MySQL) through refactoring and database query improvements." },
+        { es: "Subí la precisión de extracción de datos del ~70 % al 94 % y reduje un 25 % el coste de IA comparando modelos de OpenAI, Gemini y Anthropic.",
+          en: "Raised data extraction accuracy from ~70% to 94% and cut AI costs by 25% by comparing OpenAI, Gemini and Anthropic models." },
+        { es: "Automaticé las pruebas end-to-end del flujo principal con Playwright y las uní al monitoreo de Sentry; detectaron ~20 fallos antes de producción.",
+          en: "Automated end-to-end tests for the core flow with Playwright and tied them into Sentry monitoring; they caught ~20 bugs before production." },
+      ],
+      stack: ["Node.js", "Express", "Drizzle ORM", "Zod", "OpenAI", "Gemini", "Anthropic", "Vercel AI SDK", "Langfuse", "Playwright", "Sentry", "React", "MySQL"],
+      projects: ["transcript-lab", "monitoreo-qa"] },
+    { company: { es: "Ficohsa (vía OE System)", en: "Ficohsa (via OE System)" }, role: { es: "Oficial Sénior de QA", en: "Senior QA Engineer" }, type: "permanent",
+      start: "2025-02", end: "2026-04",
+      summary: { es: "QA de sistemas bancarios críticos.", en: "QA for business-critical banking systems." },
+      highlights: [
+        { es: "Certifiqué de punta a punta la apertura de cuentas de ahorro (Appian) y el refinanciamiento de créditos, con más de 100 casos de prueba.",
+          en: "Certified the savings account opening system (Appian) and the credit refinancing flow end to end, across 100+ test cases." },
+        { es: "Probé integraciones API con Postman y SoapUI, validé datos en AS400, analicé logs de OIC y desplegué cambios en ambientes de prueba.",
+          en: "Tested API integrations with Postman and SoapUI, validated data in AS400, analyzed OIC logs and deployed changes to test environments." },
+        { es: "Monitoreo diario, gestión de incidencias en Jira y regresiones en cada despliegue quincenal; reporté ~50 defectos.",
+          en: "Daily monitoring, Jira incident management and regression testing on every two-week release; reported ~50 defects." },
+      ],
+      stack: ["Appian", "AS400", "Postman", "SoapUI", "OIC", "Jira"],
+      projects: ["banca"] },
+    { company: "Ingeniería Digital", role: { es: "Desarrollador Junior", en: "Junior Developer" }, type: "permanent", start: "2023-03", end: "2025-02",
+      summary: { es: "Desarrollo y QA de productos web para clientes de salud y seguros.", en: "Web development and QA for healthcare and insurance clients." },
+      highlights: [
+        { es: "Desarrollé desde cero el sitio web corporativo de la empresa, frontend y backend.", en: "Built the company website from scratch, frontend and backend." },
+        { es: "Desarrollé y mantuve, en equipo, el backend del portal de pacientes de Red Medicatel, con una arquitectura modular organizada por funcionalidad sobre MySQL y MongoDB.",
+          en: "Developed and maintained, as part of the team, the backend of the Red Medicatel patient portal: a modular, feature-based architecture on MySQL and MongoDB." },
+        { es: "Hice QA en plataformas de salud y seguros —Red Medicatel, Asegurame (Honduras y Costa Rica) y el cotizador de SISA (El Salvador)—, validando funcionalidades y flujos de negocio.",
+          en: "Ran QA across healthcare and insurance platforms — Red Medicatel, Asegurame (Honduras and Costa Rica) and SISA's quote portal (El Salvador) — validating features and business workflows." },
+        { es: "Probé los portales de pacientes, médicos y empresas, validando cada funcionalidad según el rol de usuario.", en: "Tested the patient, doctor and corporate portals, validating each feature by user role." },
+      ],
+      stack: ["Node.js", "Express", "Drizzle ORM", "Zod", "MySQL", "MongoDB", "React", "Next.js", "Cypress"],
+      projects: ["salud"] },
+  ];
+  const EXPERIENCE_UPDATED = "2026-12";
+
+  /* ---------- Componente (en Astro: Experience.astro) ---------- */
+  (() => {
+    const { t, L, esc } = I18N;
+    const toDate = ym => { const [y, m] = ym.split("-").map(Number); return new Date(y, m - 1, 1); };
+    const now = new Date();
+    const months = x => { const a = toDate(x.start), b = x.end ? toDate(x.end) : now; return (b.getFullYear() - a.getFullYear()) * 12 + b.getMonth() - a.getMonth() + 1; };
+
+    const render = lang => {
+      const fmt = new Intl.DateTimeFormat(lang, { month: "short", year: "numeric" });
+      const fmtYM = ym => fmt.format(toDate(ym)).replace(".", "");
+      const unit = (n, key) => `${n} ${t(key)[n === 1 ? 0 : 1]}`;
+      const dur = x => { const m = months(x), y = Math.floor(m / 12), r = m % 12;
+        return [y && unit(y, "exp.year"), r && unit(r, "exp.month")].filter(Boolean).join(" ") || unit(1, "exp.month"); };
+      const timeRange = x => `<time datetime="${x.start}">${fmtYM(x.start)}</time> — ${x.end ? `<time datetime="${x.end}">${fmtYM(x.end)}</time>` : esc(t("exp.present"))}`;
+      const org = x => `<p class="xp-org">${x.url ? `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(L(x.company))}<span class="sr-only">${esc(t("a11y.newTab"))}</span></a>` : esc(L(x.company))}${x.type ? ` · ${esc(t(`exp.types.${x.type}`))}` : ""}${x.mode ? ` · ${esc(t(`exp.modes.${x.mode}`))}` : ""}</p>`;
+      const current = x => x.end ? "" : `<span class="now">${esc(t("exp.current"))}</span>`;
+      const body = x => `<div class="xp-body"><p class="xp-sum">${esc(L(x.summary))}</p>
+        <ul class="xp-hl">${x.highlights.map(h => `<li>${esc(L(h))}</li>`).join("")}</ul>
+        ${related(x)}
+        ${x.stack.length ? `<p class="xp-stack"><span>${esc(t("work.stack"))}:</span> ${x.stack.map(esc).join(" · ")}</p>` : ""}</div>`;
+      // Enlaza a los casos de Proyectos en vez de repetir su detalle
+      const related = x => {
+        const ps = (x.projects || []).map(s => typeof PROJECTS !== "undefined" && PROJECTS.find(p => p.slug === s && p.featured)).filter(Boolean);
+        return ps.length ? `<p class="xp-proj">${esc(t("exp.projects"))} ${ps.map(p => `<a href="#p-${p.slug}">${esc(L(p.title))}</a>`).join(", ")}</p>` : "";
+      };
+      const when = x => `<p class="xp-when"><span class="mono">${timeRange(x)}</span><span class="dur">${dur(x)}</span></p>`;
+
+      document.getElementById("exp-intro").textContent = t("exp.intro");
+      document.getElementById("exp-updated").textContent = fmtYM(EXPERIENCE_UPDATED);
+      document.getElementById("exp-body").innerHTML = `<ol class="xp-list" role="list">${EXPERIENCE.map(x =>
+        `<li>${when(x)}<div><h3 class="xp-role">${esc(L(x.role))}${current(x)}</h3>${org(x)}${body(x)}</div></li>`).join("")}</ol>`;
+    };
+    I18N.on(render);
+  })();
+  </script>
+
+  <section class="block work" id="proyectos" aria-labelledby="work-title">
+    <div class="inner">
+      <div class="head reveal">
+        <p class="mono" data-i18n="work.eyebrow">02 — Proyectos</p>
+        <div>
+          <h2 id="work-title" data-i18n-heading="work.title">Trabajo <em class="s">seleccionado</em></h2>
+          <p data-i18n="work.intro">Proyectos reales de backend, QA e IA aplicada.</p>
+        </div>
+      </div>
+    </div>
+    <div class="inner work-cols">
+      <div class="stage-wrap">
+        <a class="stage" href="#" tabindex="-1" aria-hidden="true"><p class="stage-tag mono"></p></a>
+        <nav class="rail" aria-label="Ir a un proyecto" data-i18n-attr="aria-label: work.rail"><ol></ol></nav>
+      </div>
+      <ol class="cases" role="list"></ol>
+    </div>
+    <div class="inner archive">
+      <h3 class="mono" data-i18n="work.more">Más proyectos</h3>
+      <ul role="list"></ul>
+    </div>
+  </section>
+
+  <script>
+  /* ---------- Datos — en Astro: src/data/projects.ts (tipado) ----------
+     type Localized = { es: string; en: string };       // texto en los dos idiomas
+     type Text = string | Localized;                     // string = igual en ambos (nombres propios, cifras)
+     type Project = {
+       slug: string; title: Text; client: Text; type: "web" | "app" | "system" | "landing" | "tool" | "qa";   // type se traduce en i18n/*.json
+       role: Text; year: number | string;   // string para un rango, p. ej. "2023–2025" summary: Text; stack: string[];
+       metrics?: [value: string, label: Text][];
+       links: { case?: string; live?: string; login?: boolean; private?: boolean };
+                                                   // login: el sitio pide cuenta · private: sistema interno, sin acceso público
+       image?: { src: string; alt: Text; width: number; height: number };   // captura real
+       cover?: Cover;                                                         // portada tipográfica mientras no hay captura
+       art?: "site" | "phone"; colors?: [string, string];                     // último recurso: ventana genérica; colors tiñe la portada
+       featured?: boolean;                                                    // true = va al escenario
+     }
+     type Cover =                                                             // el dato o el flujo que define el proyecto
+       | { kind: "metric"; label: Text; from: string; to: string; tags?: string[] }
+       | { kind: "flow"; label: Text; inputs: Text[]; output: Text; tags?: string[] }
+       | { kind: "checks"; label: Text; items: Text[]; status: Text }
+       | { kind: "portals"; label: Text; items: { name: Text; detail?: Text }[] }; */
+  const PROJECTS = [
+    // Basado en el CV. Cuando escribas un caso de estudio, añade links.case a ese proyecto y aparecerá "Leer el caso".
+    { slug: "salud", title: { es: "Portal de pacientes de Red Medicatel", en: "Red Medicatel patient portal" },
+      client: { es: "Red Medicatel (vía Ingeniería Digital)", en: "Red Medicatel (via Ingeniería Digital)" }, type: "web",
+      role: { es: "Frontend, backend y QA", en: "Frontend, backend & QA" }, year: 2024, featured: true,
+      summary: { es: "Red Medicatel es una red médica digital de Honduras con portales para pacientes, médicos y empresas. En el equipo de backend trabajé en los módulos de historial médico, agenda y reserva de citas por especialidad, y también participé en el frontend y en el QA del portal.",
+                 en: "Red Medicatel is a digital healthcare network in Honduras with portals for patients, doctors and companies. On the backend team I worked on the medical history, schedule and specialty-based booking modules, and also contributed to the portal's frontend and QA." },
+      stack: ["Node.js", "Express", "Drizzle ORM", "Zod", "MySQL", "MongoDB", "React", "Next.js"],   // código privado del cliente
+      // La landing actual (redmedicatel.com/pacientes) es una versión posterior: no se enlaza como trabajo tuyo.
+      cover: { kind: "portals", label: { es: "Red médica digital · Honduras", en: "Digital healthcare network · Honduras" },
+               items: [{ name: { es: "Pacientes", en: "Patients" }, detail: { es: "Historial · agenda · citas por especialidad", en: "History · schedule · booking by specialty" } },
+                       { name: { es: "Médicos", en: "Doctors" } }, { name: { es: "Empresas", en: "Companies" } }] },
+      links: { live: "https://mi.redmedicatel.com/login", login: true } },
+    { slug: "transcript-lab", title: "Transcript Lab", client: "TCEvaluator · TCE Analyst", type: "tool",
+      role: { es: "Desarrollo e IA", en: "Development & AI" }, year: 2026, featured: true,
+      // Producto cancelado: no se enlaza su landing. La métrica es la tuya (no la del marketing del producto).
+      summary: { es: "TCE Analyst extrae datos de expedientes académicos para equipos de convalidación de créditos en EE. UU. Para elegir modelo y prompts con datos y no por intuición, construí un banco de pruebas que compara proveedores sobre los mismos documentos y clasifica los errores de extracción y de OCR por formato.",
+                 en: "TCE Analyst extracts data from academic transcripts for US transfer credit teams. To choose models and prompts with data rather than gut feeling, I built a test bench that compares providers on the same documents and classifies extraction and OCR errors by format." },
+      stack: ["OpenAI", "Gemini", "Anthropic", "OCR"],
+      // La mejora de precisión ya está en la portada: aquí van datos distintos
+      metrics: [["−25%", { es: "coste de procesamiento con IA", en: "AI processing cost" }], ["3", { es: "proveedores de IA comparados", en: "AI providers compared" }]],
+      cover: { kind: "metric", label: { es: "Precisión de extracción", en: "Extraction accuracy" }, from: "~70%", to: "94%", tags: ["OpenAI", "Gemini", "Anthropic"] },
+      links: {} },
+    { slug: "monitoreo-qa", title: { es: "QA automatizado de TCE Analyst", en: "Automated QA for TCE Analyst" }, client: "TCEvaluator · TCE Analyst", type: "tool",
+      role: { es: "QA y automatización", en: "QA & automation" }, year: 2026, featured: true,
+      summary: { es: "Para detectar regresiones en el flujo principal del producto, automaticé con Playwright la evaluación completa, de la creación al cierre, y reuní en un módulo del portal administrativo los fallos de las pruebas y los errores de Sentry, con un resumen diario por correo.",
+                 en: "To catch regressions in the product's core flow, I automated the full evaluation with Playwright, from creation to completion, and brought test failures and Sentry errors together in an admin-portal module, with a daily email summary." },
+      metrics: [["~10", { es: "escenarios E2E", en: "E2E scenarios" }], ["~20", { es: "fallos detectados antes de producción", en: "bugs caught before production" }]],
+      stack: ["Playwright", "Sentry"],
+      cover: { kind: "flow", label: { es: "QA automatizado", en: "Automated QA" },
+               inputs: [{ es: "Playwright · E2E", en: "Playwright · E2E" }, "Sentry"],
+               output: { es: "Módulo de QA", en: "QA module" }, tags: [{ es: "Informe diario por correo", en: "Daily email report" }] },
+      links: {} },
+    { slug: "banca", title: { es: "Certificación de flujos bancarios", en: "Banking workflow certification" }, client: { es: "Ficohsa (vía OE System)", en: "Ficohsa (via OE System)" }, type: "qa",
+      role: { es: "Oficial Sénior de QA", en: "Senior QA Engineer" }, year: 2025, featured: true,
+      summary: { es: "En un banco, ningún flujo sale a producción sin una certificación con evidencia. Para cada flujo diseñé la matriz de casos, creé cuentas de prueba reales para personas jurídicas y comerciantes individuales y documenté la evidencia de cada ejecución; después, regresiones en cada despliegue.",
+                 en: "At a bank, no workflow ships without evidence-backed certification. For each flow I designed the test matrix, created real test accounts for legal entities and sole proprietors and documented evidence for every run, then ran regressions on every release." },
+      metrics: [["100+", { es: "casos de prueba", en: "test cases" }], ["~50", { es: "defectos reportados", en: "defects reported" }], [{ es: "15 días", en: "2 weeks" }, { es: "ciclo de regresión", en: "regression cycle" }]],
+      stack: ["Appian", "AS400", "Postman", "SoapUI", "Jira"],
+      // Sistema interno: solo personal del banco tiene acceso. Sin enlaces ni capturas.
+      cover: { kind: "checks", label: { es: "Flujos certificados de punta a punta", en: "Workflows certified end to end" },
+               items: [{ es: "Apertura de cuentas de ahorro", en: "Savings account opening" }, { es: "Refinanciamiento de créditos", en: "Credit refinancing" }],
+               status: { es: "Certificado", en: "Certified" } },
+      links: { private: true } },
+    { slug: "nutrimente", title: "NutriMente", client: { es: "Proyecto propio", en: "Independent project" }, type: "landing",
+      role: { es: "Diseño y desarrollo", en: "Design & development" }, year: 2026,
+      summary: { es: "Sitio informativo para una nutricionista en Tegucigalpa.",
+                 en: "An informational site for a nutritionist in Tegucigalpa." },
+      stack: ["Astro", "Claude Code"], links: { live: "https://nutrimentehn.com/" } },
+    { slug: "asegurame", title: "Asegurame", client: { es: "Asegurame (vía Ingeniería Digital)", en: "Asegurame (via Ingeniería Digital)" }, type: "qa",
+      role: "QA", year: "2023–2025",
+      summary: { es: "Plataforma para cotizar y contratar seguros en línea, en Honduras y Costa Rica.",
+                 en: "A platform to quote and buy insurance online in Honduras and Costa Rica." },
+      stack: [], links: { live: "https://www.asegurame.hn/" } },
+    { slug: "sisa", title: { es: "Cotizador en línea de SISA", en: "SISA online insurance quotes" },
+      client: { es: "SISA, El Salvador (vía Ingeniería Digital)", en: "SISA, El Salvador (via Ingeniería Digital)" }, type: "qa",
+      role: "QA", year: "2023–2025",
+      summary: { es: "Portal de una aseguradora salvadoreña para cotizar y contratar seguros en línea.",
+                 en: "A Salvadoran insurer's portal to quote and buy insurance online." },
+      stack: [], links: { live: "https://cotiza.sisa.com.sv/" } },
+  ];
+
+  /* ---------- Componente (en Astro: ProjectStage.astro + ProjectArchive.astro) ---------- */
+  (() => {
+    const { t, L, esc } = I18N;
+    const num = i => String(i + 1).padStart(2, "0");
+    // Portada tipográfica: el dato o el flujo del proyecto (decorativa: repite lo que ya dice la ficha)
+    const tags = list => list && list.length ? `<ul class="cv-tags">${list.map(x => `<li>${esc(L(x))}</li>`).join("")}</ul>` : "";
+    const COVERS = {
+      metric: c => `<div class="cv"><p class="cv-k">${esc(L(c.label))}</p>
+        <p class="cv-big"><span class="cv-from">${esc(c.from)}</span><span class="cv-arr">→</span><em>${esc(c.to)}</em></p>${tags(c.tags)}</div>`,
+      flow: c => `<div class="cv"><p class="cv-k">${esc(L(c.label))}</p>
+        <div class="cv-flow"><ul class="cv-in">${c.inputs.map(x => `<li>${esc(L(x))}</li>`).join("")}</ul><span class="cv-arr">↓</span><p class="cv-out">${esc(L(c.output))}</p></div>${tags(c.tags)}</div>`,
+      checks: c => `<div class="cv"><svg class="cv-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><p class="cv-k">${esc(L(c.label))}</p>
+        <ul class="cv-checks">${c.items.map(x => `<li><span>${esc(L(x))}</span><span class="cv-ok">✓ ${esc(L(c.status))}</span></li>`).join("")}</ul></div>`,
+      portals: c => `<div class="cv"><p class="cv-k">${esc(L(c.label))}</p>
+        <ul class="cv-cols">${c.items.map((x, i) => `<li${i === 0 ? ' class="on"' : ""}><b>${esc(L(x.name))}</b>${x.detail ? `<span>${esc(L(x.detail))}</span>` : ""}</li>`).join("")}</ul></div>`,
+    };
+    const tint = p => p.colors ? ` style="--a:${p.colors[0]};--b:${p.colors[1]}"` : "";
+    const art = (p, cls = "") => p.image
+      ? `<div class="art ${cls}"><img src="${esc(p.image.src)}" alt="" width="${p.image.width}" height="${p.image.height}" loading="lazy" decoding="async"></div>`
+      : p.cover && COVERS[p.cover.kind]
+      ? `<div class="art cover ${cls}"${tint(p)}>${COVERS[p.cover.kind](p.cover)}</div>`
+      : `<div class="art ${p.art === "phone" ? "phone" : ""} ${cls}"${tint(p)}><span class="win"><i></i><i></i><i></i><i></i></span></div>`;
+    const featured = PROJECTS.filter(p => p.featured), rest = PROJECTS.filter(p => !p.featured);
+    const total = num(featured.length - 1);
+    const root = document.getElementById("proyectos"), stage = root.querySelector(".stage"), tag = stage.querySelector(".stage-tag");
+    let arts = [], cases = [], rail = [], active = -1;
+
+    const render = () => {
+      const type = p => t(`work.types.${p.type}`);
+      root.querySelector(".cases").innerHTML = featured.map((p, i) => `
+        <li class="case" id="p-${p.slug}" data-i="${i}">
+          <div aria-hidden="true">${art(p)}</div>
+          <p class="case-n mono"><b>${num(i)}</b><span>${esc(type(p))} · ${p.year}</span></p>
+          <h3>${p.links.case ? `<a href="${esc(p.links.case)}">${esc(L(p.title))}</a>` : esc(L(p.title))}</h3>
+          <p class="case-sum">${esc(L(p.summary))}</p>
+          <dl class="case-meta"><div><dt>${esc(t("work.role"))}</dt><dd>${esc(L(p.role))}</dd></div><div><dt>${esc(t("work.client"))}</dt><dd>${esc(L(p.client))}</dd></div></dl>
+          ${p.metrics ? `<dl class="metrics">${p.metrics.map(([v, l]) => `<div><dt class="sr-only">${esc(L(l))}</dt><dd><b>${esc(L(v))}</b><span aria-hidden="true">${esc(L(l))}</span></dd></div>`).join("")}</dl>` : ""}
+          ${p.stack.length ? `<ul class="chips" aria-label="${esc(t("work.stack"))}">${p.stack.map(s => `<li>${esc(s)}</li>`).join("")}</ul>` : ""}
+          ${p.links.private ? `<p class="case-private mono"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>${esc(t("work.private"))}</p>` : ""}
+          ${p.links.case || p.links.live ? `<div class="case-links">
+            ${p.links.case ? `<a class="more" href="${esc(p.links.case)}">${esc(t("work.readCase"))} <span aria-hidden="true">→</span><span class="sr-only">${esc(t("work.readCaseOf", { title: L(p.title) }))}</span></a>` : ""}
+            ${p.links.live ? `<a class="more ext" href="${esc(p.links.live)}" target="_blank" rel="noopener">${esc(t(p.links.login ? "work.visitLogin" : "work.visit"))} <span aria-hidden="true">↗</span><span class="sr-only">${esc(t("work.visitOf", { title: L(p.title) }) + t("a11y.newTab"))}</span></a>` : ""}
+          </div>` : ""}
+        </li>`).join("");
+      stage.querySelectorAll(".art").forEach(a => a.remove());
+      stage.insertAdjacentHTML("afterbegin", featured.map(p => art(p)).join(""));
+      root.querySelector(".rail ol").innerHTML = featured.map((p, i) =>
+        `<li><a href="#p-${p.slug}">${num(i)}<span class="nm">${esc(L(p.title))}</span></a></li>`).join("");
+      root.querySelector(".archive ul").innerHTML = rest.map(p => {
+        const url = p.links.case || p.links.live, ext = !p.links.case && p.links.live;
+        const inner = `<span class="mono y">${p.year}</span><span class="t">${esc(L(p.title))}</span><span class="d">${esc(type(p))} · ${esc(L(p.summary))}</span>
+          <span class="d">${p.stack.map(esc).join(" · ")}</span>`;
+        return url
+          ? `<li><a class="row" href="${esc(url)}"${ext ? ' target="_blank" rel="noopener"' : ""}>${inner}<span class="go" aria-hidden="true">↗</span>${ext ? `<span class="sr-only">${esc(t("a11y.newTab"))}</span>` : ""}</a></li>`
+          : `<li><div class="row">${inner}<span class="go" aria-hidden="true"></span></div></li>`;
+      }).join("");
+      arts = [...stage.querySelectorAll(".art")]; cases = [...root.querySelectorAll(".case")]; rail = [...root.querySelectorAll(".rail a")];
+      active = -1; pickActive();
+    };
+
+    // Activa el proyecto que está en el centro de la pantalla (o el que tiene el foco del teclado)
+    const activate = i => {
+      if (i === active) return; active = i;
+      arts.forEach((a, k) => { a.classList.toggle("on", k === i); a.classList.toggle("past", k < i); });
+      cases.forEach((c, k) => c.classList.toggle("on", k === i));
+      rail.forEach((a, k) => k === i ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current"));
+      tag.textContent = `${num(i)} / ${total} · ${t(`work.types.${featured[i].type}`)}`;
+      stage.href = featured[i].links.case || featured[i].links.live || `#p-${featured[i].slug}`;
+    };
+    // El activo es el último proyecto cuyo inicio ya pasó el centro de la pantalla (funciona también con saltos)
+    let ticking = false;
+    const pickActive = () => {
+      ticking = false; if (!cases.length) return;
+      const mid = innerHeight / 2; let i = 0;
+      cases.forEach((c, k) => { if (c.getBoundingClientRect().top <= mid) i = k; });
+      activate(i);
+    };
+    addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(pickActive); } }, { passive: true });
+    addEventListener("resize", pickActive);
+    root.querySelector(".cases").addEventListener("focusin", e => { const c = e.target.closest(".case"); if (c) activate(+c.dataset.i); });
+    I18N.on(render);
+  })();
+  </script>
+
+
+  <section class="block" id="habilidades" aria-labelledby="sk-title">
+    <div class="inner">
+      <div class="head reveal">
+        <p class="mono" data-i18n="skills.eyebrow">03 — Habilidades</p>
+        <div>
+          <h2 id="sk-title" data-i18n-heading="skills.title">Con qué <em class="s">trabajo</em></h2>
+          <p data-i18n="skills.intro">Lo que uso a diario y lo que conozco de proyectos concretos. Sin porcentajes ni barras: solo dónde lo he usado.</p>
+        </div>
+      </div>
+      <div id="sk-body"></div>
+      <div class="soft" aria-labelledby="soft-title" role="group">
+        <h3 class="mono" id="soft-title" data-i18n="skills.soft">Además del código</h3>
+        <div id="soft-body"></div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+  /* ---------- Datos — en Astro: src/data/skills.ts (tipado) ----------
+     type Text = string | { es: string; en: string };
+     type Level = "daily" | "familiar";
+       // daily: lo usas en producción o de forma habitual en los últimos 12 meses.
+       // familiar: lo usaste en un proyecto real (trabajo o propio), o lo estás aprendiendo con uno.
+       // Si solo lo viste en un tutorial, NO se añade.
+     type Category = "languages" | "backend" | "frontend" | "databases" | "cloud" | "testing" | "ai" | "tools";   // nombres en i18n/*.json
+     type Skill = {
+       name: Text; category: Category; level: Level;
+       icon?: string;       // slug de simple-icons (simpleicons.org); sin icono → glifo genérico de la categoría
+       usedIn?: string[];   // slugs de PROJECTS: alimenta la línea "Usado en"
+     };
+     type Soft = {
+       languages: { name: Text; level: "native" | "C2" | "C1" | "B2" | "B1" | "A2"; use: Text; cert?: { label: Text; href: string } }[];
+       practices: { title: Text; detail: Text; proof?: { text: Text; href?: string } }[];
+       learning: { name: Text; icon?: string; since?: `${number}-${number}`; how: Text }[];
+     } */
+  const SKILL_CATEGORIES = ["languages", "backend", "frontend", "databases", "cloud", "testing", "ai", "tools"];
+  const SKILLS = [
+    // Lista del CV. Confirmados por ti: Playwright, Cypress y MongoDB en el trabajo; Docker básico; AWS solo logs en EC2;
+    // Python básico/intermedio; MySQL, SQL, React y Next.js en el trabajo; Java + Spring Boot aprendiendo.
+    // Fuera a propósito (sabes usarlas, pero sin proyecto real todavía): Go, Angular, PostgreSQL, Selenium.
+    // ⚠️ El resto de niveles sigue siendo una propuesta: confírmalos.
+    { name: "TypeScript",  category: "languages",  level: "daily",    icon: "typescript" },
+    { name: "JavaScript",  category: "languages",  level: "daily",    icon: "javascript" },
+    { name: "SQL",         category: "languages",  level: "daily" },
+    { name: "Python",      category: "languages",  level: "familiar", icon: "python" },    // básico/intermedio
+    { name: "Java",        category: "languages",  level: "familiar", icon: "openjdk" },   // domino el lenguaje; aún sin proyecto real
+    { name: "Node.js",     category: "backend",    level: "daily",    icon: "nodedotjs", usedIn: ["salud"] },
+    { name: "Express",     category: "backend",    level: "daily",    icon: "express",   usedIn: ["salud"] },
+    { name: "Drizzle ORM", category: "backend",    level: "daily",    icon: "drizzle",   usedIn: ["salud"] },
+    { name: "Zod",         category: "backend",    level: "daily",    icon: "zod",       usedIn: ["salud"] },
+    { name: "Spring Boot", category: "backend",    level: "familiar", icon: "springboot" },   // aprendiendo
+    { name: "React",       category: "frontend",   level: "daily",    icon: "react",     usedIn: ["salud"] },
+    { name: "Next.js",     category: "frontend",   level: "familiar", icon: "nextdotjs", usedIn: ["salud"] },
+    { name: "Astro",       category: "frontend",   level: "familiar", icon: "astro",     usedIn: ["nutrimente"] },
+    { name: "MySQL",       category: "databases",  level: "daily",    icon: "mysql",     usedIn: ["salud"] },   // Red Medicatel y TCEvaluator
+    { name: "MongoDB",     category: "databases",  level: "familiar", icon: "mongodb",   usedIn: ["salud"] },
+    { name: "Git",         category: "cloud",      level: "daily",    icon: "git" },
+    { name: "Docker",      category: "cloud",      level: "familiar", icon: "docker" },     // nivel básico
+    { name: "AWS (EC2)",   category: "cloud",      level: "familiar" },                      // revisión de logs en instancias EC2
+    { name: "Postman",     category: "testing",    level: "daily",    icon: "postman",   usedIn: ["banca"] },
+    { name: "SoapUI",      category: "testing",    level: "familiar",                      usedIn: ["banca"] },
+    { name: "Playwright",  category: "testing",    level: "daily",                       usedIn: ["monitoreo-qa"] },   // E2E del flujo de evaluación
+    { name: "Cypress",     category: "testing",    level: "familiar", icon: "cypress",   usedIn: ["salud"] },   // Ingeniería Digital
+    { name: { es: "Integración de LLM", en: "LLM integration" }, category: "ai", level: "daily", usedIn: ["transcript-lab"] },
+    { name: "Vercel AI SDK", category: "ai",       level: "daily",    icon: "vercel" },
+    { name: "Langfuse",    category: "ai",         level: "daily" },
+    { name: "Claude Code", category: "tools",      level: "daily",    icon: "claude",    usedIn: ["nutrimente"] },
+    { name: "Codex",       category: "tools",      level: "daily" },
+    { name: "Jira",        category: "tools",      level: "daily",    icon: "jira",      usedIn: ["banca"] },
+    { name: "Sentry",      category: "tools",      level: "daily",    icon: "sentry",    usedIn: ["monitoreo-qa"] },
+  ];
+  const SOFT = {
+    languages: [
+      { name: { es: "Español", en: "Spanish" }, level: "native", use: { es: "Mi idioma de trabajo.", en: "Native speaker." } },
+      { name: { es: "Inglés", en: "English" },  level: "B1",
+        use: { es: "Certificado EF SET, con comprensión auditiva B2. Lo uso a diario con documentación y herramientas de trabajo.",
+               en: "EF SET certified, with B2 listening. I use it daily with technical docs and work tools." },
+        cert: { label: { es: "Ver certificado EF SET", en: "View EF SET certificate" }, href: "https://cert.efset.org/es/Mktz5Q" } },
+    ],
+    // Sin prácticas: repetían lo que ya cuentan Experiencia y "¿Cómo es trabajar contigo?". Añade aquí solo algo nuevo.
+    practices: [],
+    learning: [
+      { name: "Spring Boot", icon: "springboot", how: { es: "Con Java, para construir APIs.", en: "With Java, for building APIs." } },
+    ],
+  };
+
+  /* ---------- Componente (en Astro: Skills.astro; iconos con `import { siReact } from "simple-icons"`, sin JS en el cliente) ---------- */
+  (() => {
+    // simple-icons@16.30.0 (CC0) — solo los que se usan
+    const ICONS = {
+      typescript: "M1.125 0C.502 0 0 .502 0 1.125v21.75C0 23.498.502 24 1.125 24h21.75c.623 0 1.125-.502 1.125-1.125V1.125C24 .502 23.498 0 22.875 0zm17.363 9.75c.612 0 1.154.037 1.627.111a6.38 6.38 0 0 1 1.306.34v2.458a3.95 3.95 0 0 0-.643-.361 5.093 5.093 0 0 0-.717-.26 5.453 5.453 0 0 0-1.426-.2c-.3 0-.573.028-.819.086a2.1 2.1 0 0 0-.623.242c-.17.104-.3.229-.393.374a.888.888 0 0 0-.14.49c0 .196.053.373.156.529.104.156.252.304.443.444s.423.276.696.41c.273.135.582.274.926.416.47.197.892.407 1.266.628.374.222.695.473.963.753.268.279.472.598.614.957.142.359.214.776.214 1.253 0 .657-.125 1.21-.373 1.656a3.033 3.033 0 0 1-1.012 1.085 4.38 4.38 0 0 1-1.487.596c-.566.12-1.163.18-1.79.18a9.916 9.916 0 0 1-1.84-.164 5.544 5.544 0 0 1-1.512-.493v-2.63a5.033 5.033 0 0 0 3.237 1.2c.333 0 .624-.03.872-.09.249-.06.456-.144.623-.25.166-.108.29-.234.373-.38a1.023 1.023 0 0 0-.074-1.089 2.12 2.12 0 0 0-.537-.5 5.597 5.597 0 0 0-.807-.444 27.72 27.72 0 0 0-1.007-.436c-.918-.383-1.602-.852-2.053-1.405-.45-.553-.676-1.222-.676-2.005 0-.614.123-1.141.369-1.582.246-.441.58-.804 1.004-1.089a4.494 4.494 0 0 1 1.47-.629 7.536 7.536 0 0 1 1.77-.201zm-15.113.188h9.563v2.166H9.506v9.646H6.789v-9.646H3.375z",
+      javascript: "M0 0h24v24H0V0zm22.034 18.276c-.175-1.095-.888-2.015-3.003-2.873-.736-.345-1.554-.585-1.797-1.14-.091-.33-.105-.51-.046-.705.15-.646.915-.84 1.515-.66.39.12.75.42.976.9 1.034-.676 1.034-.676 1.755-1.125-.27-.42-.404-.601-.586-.78-.63-.705-1.469-1.065-2.834-1.034l-.705.089c-.676.165-1.32.525-1.71 1.005-1.14 1.291-.811 3.541.569 4.471 1.365 1.02 3.361 1.244 3.616 2.205.24 1.17-.87 1.545-1.966 1.41-.811-.18-1.26-.586-1.755-1.336l-1.83 1.051c.21.48.45.689.81 1.109 1.74 1.756 6.09 1.666 6.871-1.004.029-.09.24-.705.074-1.65l.046.067zm-8.983-7.245h-2.248c0 1.938-.009 3.864-.009 5.805 0 1.232.063 2.363-.138 2.711-.33.689-1.18.601-1.566.48-.396-.196-.597-.466-.83-.855-.063-.105-.11-.196-.127-.196l-1.825 1.125c.305.63.75 1.172 1.324 1.517.855.51 2.004.675 3.207.405.783-.226 1.458-.691 1.811-1.411.51-.93.402-2.07.397-3.346.012-2.054 0-4.109 0-6.179l.004-.056z",
+      python: "M14.25.18l.9.2.73.26.59.3.45.32.34.34.25.34.16.33.1.3.04.26.02.2-.01.13V8.5l-.05.63-.13.55-.21.46-.26.38-.3.31-.33.25-.35.19-.35.14-.33.1-.3.07-.26.04-.21.02H8.77l-.69.05-.59.14-.5.22-.41.27-.33.32-.27.35-.2.36-.15.37-.1.35-.07.32-.04.27-.02.21v3.06H3.17l-.21-.03-.28-.07-.32-.12-.35-.18-.36-.26-.36-.36-.35-.46-.32-.59-.28-.73-.21-.88-.14-1.05-.05-1.23.06-1.22.16-1.04.24-.87.32-.71.36-.57.4-.44.42-.33.42-.24.4-.16.36-.1.32-.05.24-.01h.16l.06.01h8.16v-.83H6.18l-.01-2.75-.02-.37.05-.34.11-.31.17-.28.25-.26.31-.23.38-.2.44-.18.51-.15.58-.12.64-.1.71-.06.77-.04.84-.02 1.27.05zm-6.3 1.98l-.23.33-.08.41.08.41.23.34.33.22.41.09.41-.09.33-.22.23-.34.08-.41-.08-.41-.23-.33-.33-.22-.41-.09-.41.09zm13.09 3.95l.28.06.32.12.35.18.36.27.36.35.35.47.32.59.28.73.21.88.14 1.04.05 1.23-.06 1.23-.16 1.04-.24.86-.32.71-.36.57-.4.45-.42.33-.42.24-.4.16-.36.09-.32.05-.24.02-.16-.01h-8.22v.82h5.84l.01 2.76.02.36-.05.34-.11.31-.17.29-.25.25-.31.24-.38.2-.44.17-.51.15-.58.13-.64.09-.71.07-.77.04-.84.01-1.27-.04-1.07-.14-.9-.2-.73-.25-.59-.3-.45-.33-.34-.34-.25-.34-.16-.33-.1-.3-.04-.25-.02-.2.01-.13v-5.34l.05-.64.13-.54.21-.46.26-.38.3-.32.33-.24.35-.2.35-.14.33-.1.3-.06.26-.04.21-.02.13-.01h5.84l.69-.05.59-.14.5-.21.41-.28.33-.32.27-.35.2-.36.15-.36.1-.35.07-.32.04-.28.02-.21V6.07h2.09l.14.01zm-6.47 14.25l-.23.33-.08.41.08.41.23.33.33.23.41.08.41-.08.33-.23.23-.33.08-.41-.08-.41-.23-.33-.33-.23-.41-.08-.41.08z",
+      openjdk: "M11.915 0 11.7.215C9.515 2.4 7.47 6.39 6.046 10.483c-1.064 1.024-3.633 2.81-3.711 3.551-.093.87 1.746 2.611 1.55 3.235-.198.625-1.304 1.408-1.014 1.939.1.188.823.011 1.277-.491a13.389 13.389 0 0 0-.017 2.14c.076.906.27 1.668.643 2.232.372.563.956.911 1.667.911.397 0 .727-.114 1.024-.264.298-.149.571-.33.91-.5.68-.34 1.634-.666 3.53-.604 1.903.062 2.872.39 3.559.704.687.314 1.15.664 1.925.664.767 0 1.395-.336 1.807-.9.412-.563.631-1.33.72-2.24.06-.623.055-1.32 0-2.066.454.45 1.117.604 1.213.424.29-.53-.816-1.314-1.013-1.937-.198-.624 1.642-2.366 1.549-3.236-.08-.748-2.707-2.568-3.748-3.586C16.428 6.374 14.308 2.394 12.13.215zm.175 6.038a2.95 2.95 0 0 1 2.943 2.942 2.95 2.95 0 0 1-2.943 2.943A2.95 2.95 0 0 1 9.148 8.98a2.95 2.95 0 0 1 2.942-2.942zM8.685 7.983a3.515 3.515 0 0 0-.145.997c0 1.951 1.6 3.55 3.55 3.55 1.95 0 3.55-1.598 3.55-3.55 0-.329-.046-.648-.132-.951.334.095.64.208.915.336a42.699 42.699 0 0 1 2.042 5.829c.678 2.545 1.01 4.92.846 6.607-.082.844-.29 1.51-.606 1.94-.315.431-.713.651-1.315.651-.593 0-.932-.27-1.673-.61-.741-.338-1.825-.694-3.792-.758-1.974-.064-3.073.293-3.821.669-.375.188-.659.373-.911.5s-.466.2-.752.2c-.53 0-.876-.209-1.16-.64-.285-.43-.474-1.101-.545-1.948-.141-1.693.176-4.069.823-6.614a43.155 43.155 0 0 1 1.934-5.783c.348-.167.749-.31 1.192-.425zm-3.382 4.362a.216.216 0 0 1 .13.031c-.166.56-.323 1.116-.463 1.665a33.849 33.849 0 0 0-.547 2.555 3.9 3.9 0 0 0-.2-.39c-.58-1.012-.914-1.642-1.16-2.08.315-.24 1.679-1.755 2.24-1.781zm13.394.01c.562.027 1.926 1.543 2.24 1.783-.246.438-.58 1.068-1.16 2.08a4.428 4.428 0 0 0-.163.309 32.354 32.354 0 0 0-.562-2.49 40.579 40.579 0 0 0-.482-1.652.216.216 0 0 1 .127-.03z",
+      react: "M14.23 12.004a2.236 2.236 0 0 1-2.235 2.236 2.236 2.236 0 0 1-2.236-2.236 2.236 2.236 0 0 1 2.235-2.236 2.236 2.236 0 0 1 2.236 2.236zm2.648-10.69c-1.346 0-3.107.96-4.888 2.622-1.78-1.653-3.542-2.602-4.887-2.602-.41 0-.783.093-1.106.278-1.375.793-1.683 3.264-.973 6.365C1.98 8.917 0 10.42 0 12.004c0 1.59 1.99 3.097 5.043 4.03-.704 3.113-.39 5.588.988 6.38.32.187.69.275 1.102.275 1.345 0 3.107-.96 4.888-2.624 1.78 1.654 3.542 2.603 4.887 2.603.41 0 .783-.09 1.106-.275 1.374-.792 1.683-3.263.973-6.365C22.02 15.096 24 13.59 24 12.004c0-1.59-1.99-3.097-5.043-4.032.704-3.11.39-5.587-.988-6.38-.318-.184-.688-.277-1.092-.278zm-.005 1.09v.006c.225 0 .406.044.558.127.666.382.955 1.835.73 3.704-.054.46-.142.945-.25 1.44-.96-.236-2.006-.417-3.107-.534-.66-.905-1.345-1.727-2.035-2.447 1.592-1.48 3.087-2.292 4.105-2.295zm-9.77.02c1.012 0 2.514.808 4.11 2.28-.686.72-1.37 1.537-2.02 2.442-1.107.117-2.154.298-3.113.538-.112-.49-.195-.964-.254-1.42-.23-1.868.054-3.32.714-3.707.19-.09.4-.127.563-.132zm4.882 3.05c.455.468.91.992 1.36 1.564-.44-.02-.89-.034-1.345-.034-.46 0-.915.01-1.36.034.44-.572.895-1.096 1.345-1.565zM12 8.1c.74 0 1.477.034 2.202.093.406.582.802 1.203 1.183 1.86.372.64.71 1.29 1.018 1.946-.308.655-.646 1.31-1.013 1.95-.38.66-.773 1.288-1.18 1.87-.728.063-1.466.098-2.21.098-.74 0-1.477-.035-2.202-.093-.406-.582-.802-1.204-1.183-1.86-.372-.64-.71-1.29-1.018-1.946.303-.657.646-1.313 1.013-1.954.38-.66.773-1.286 1.18-1.868.728-.064 1.466-.098 2.21-.098zm-3.635.254c-.24.377-.48.763-.704 1.16-.225.39-.435.782-.635 1.174-.265-.656-.49-1.31-.676-1.947.64-.15 1.315-.283 2.015-.386zm7.26 0c.695.103 1.365.23 2.006.387-.18.632-.405 1.282-.66 1.933-.2-.39-.41-.783-.64-1.174-.225-.392-.465-.774-.705-1.146zm3.063.675c.484.15.944.317 1.375.498 1.732.74 2.852 1.708 2.852 2.476-.005.768-1.125 1.74-2.857 2.475-.42.18-.88.342-1.355.493-.28-.958-.646-1.956-1.1-2.98.45-1.017.81-2.01 1.085-2.964zm-13.395.004c.278.96.645 1.957 1.1 2.98-.45 1.017-.812 2.01-1.086 2.964-.484-.15-.944-.318-1.37-.5-1.732-.737-2.852-1.706-2.852-2.474 0-.768 1.12-1.742 2.852-2.476.42-.18.88-.342 1.356-.494zm11.678 4.28c.265.657.49 1.312.676 1.948-.64.157-1.316.29-2.016.39.24-.375.48-.762.705-1.158.225-.39.435-.788.636-1.18zm-9.945.02c.2.392.41.783.64 1.175.23.39.465.772.705 1.143-.695-.102-1.365-.23-2.006-.386.18-.63.406-1.282.66-1.933zM17.92 16.32c.112.493.2.968.254 1.423.23 1.868-.054 3.32-.714 3.708-.147.09-.338.128-.563.128-1.012 0-2.514-.807-4.11-2.28.686-.72 1.37-1.536 2.02-2.44 1.107-.118 2.154-.3 3.113-.54zm-11.83.01c.96.234 2.006.415 3.107.532.66.905 1.345 1.727 2.035 2.446-1.595 1.483-3.092 2.295-4.11 2.295-.22-.005-.406-.05-.553-.132-.666-.38-.955-1.834-.73-3.703.054-.46.142-.944.25-1.438zm4.56.64c.44.02.89.034 1.345.034.46 0 .915-.01 1.36-.034-.44.572-.895 1.095-1.345 1.565-.455-.47-.91-.993-1.36-1.565z",
+      nextdotjs: "M18.665 21.978C16.758 23.255 14.465 24 12 24 5.377 24 0 18.623 0 12S5.377 0 12 0s12 5.377 12 12c0 3.583-1.574 6.801-4.067 9.001L9.219 7.2H7.2v9.596h1.615V9.251l9.85 12.727Zm-3.332-8.533 1.6 2.061V7.2h-1.6v6.245Z",
+      nodedotjs: "M11.998,24c-0.321,0-0.641-0.084-0.922-0.247l-2.936-1.737c-0.438-0.245-0.224-0.332-0.08-0.383 c0.585-0.203,0.703-0.25,1.328-0.604c0.065-0.037,0.151-0.023,0.218,0.017l2.256,1.339c0.082,0.045,0.197,0.045,0.272,0l8.795-5.076 c0.082-0.047,0.134-0.141,0.134-0.238V6.921c0-0.099-0.053-0.192-0.137-0.242l-8.791-5.072c-0.081-0.047-0.189-0.047-0.271,0 L3.075,6.68C2.99,6.729,2.936,6.825,2.936,6.921v10.15c0,0.097,0.054,0.189,0.139,0.235l2.409,1.392 c1.307,0.654,2.108-0.116,2.108-0.89V7.787c0-0.142,0.114-0.253,0.256-0.253h1.115c0.139,0,0.255,0.112,0.255,0.253v10.021 c0,1.745-0.95,2.745-2.604,2.745c-0.508,0-0.909,0-2.026-0.551L2.28,18.675c-0.57-0.329-0.922-0.945-0.922-1.604V6.921 c0-0.659,0.353-1.275,0.922-1.603l8.795-5.082c0.557-0.315,1.296-0.315,1.848,0l8.794,5.082c0.57,0.329,0.924,0.944,0.924,1.603 v10.15c0,0.659-0.354,1.273-0.924,1.604l-8.794,5.078C12.643,23.916,12.324,24,11.998,24z M19.099,13.993 c0-1.9-1.284-2.406-3.987-2.763c-2.731-0.361-3.009-0.548-3.009-1.187c0-0.528,0.235-1.233,2.258-1.233 c1.807,0,2.473,0.389,2.747,1.607c0.024,0.115,0.129,0.199,0.247,0.199h1.141c0.071,0,0.138-0.031,0.186-0.081 c0.048-0.054,0.074-0.123,0.067-0.196c-0.177-2.098-1.571-3.076-4.388-3.076c-2.508,0-4.004,1.058-4.004,2.833 c0,1.925,1.488,2.457,3.895,2.695c2.88,0.282,3.103,0.703,3.103,1.269c0,0.983-0.789,1.402-2.642,1.402 c-2.327,0-2.839-0.584-3.011-1.742c-0.02-0.124-0.126-0.215-0.253-0.215h-1.137c-0.141,0-0.254,0.112-0.254,0.253 c0,1.482,0.806,3.248,4.655,3.248C17.501,17.007,19.099,15.91,19.099,13.993z",
+      express: "M12.262 16.666h1.146l6.975-9.325H19.22zm9.778 1.441v.004l-4.334-5.706-.557.74 4.873 6.682H.945V4.173h9.505l5.026 6.7.574-.772-4.374-5.928h.003l-.719-.945H0v17.544h24zM10.917 8.705a3.8 3.8 0 0 0-1.292-1.183q-.796-.45-1.916-.45c-.746 0-1.37.14-1.906.424a3.76 3.76 0 0 0-1.31 1.12 4.9 4.9 0 0 0-.75 1.581 7.17 7.17 0 0 0 0 3.696c.148.567.402 1.101.75 1.573a3.5 3.5 0 0 0 1.31 1.066q.803.39 1.906.389 1.77 0 2.739-.868.966-.867 1.328-2.457h-1.139q-.271 1.084-.977 1.734-.704.651-1.952.65-.812 0-1.392-.342a3.1 3.1 0 0 1-.957-.869 3.5 3.5 0 0 1-.551-1.182 5 5 0 0 1-.17-1.133 9 9 0 0 0-.015-.286 4.5 4.5 0 0 1 .015-.829c.047-.418.147-.83.296-1.223A3.7 3.7 0 0 1 5.54 9.05a2.9 2.9 0 0 1 .922-.742q.541-.28 1.246-.28c.47 0 .869.093 1.23.28q.541.281.922.742.379.461.587 1.057t.225 1.246H5.625l.004.957h6.182a7.3 7.3 0 0 0-.18-1.924 4.9 4.9 0 0 0-.715-1.68z",
+      drizzle: "M5.353 11.823a1.036 1.036 0 0 0-.395-1.422 1.063 1.063 0 0 0-1.437.399L.138 16.702a1.035 1.035 0 0 0 .395 1.422 1.063 1.063 0 0 0 1.437-.398l3.383-5.903Zm11.216 0a1.036 1.036 0 0 0-.394-1.422 1.064 1.064 0 0 0-1.438.399l-3.382 5.902a1.036 1.036 0 0 0 .394 1.422c.506.283 1.15.104 1.438-.398l3.382-5.903Zm7.293-4.525a1.036 1.036 0 0 0-.395-1.422 1.062 1.062 0 0 0-1.437.399l-3.383 5.902a1.036 1.036 0 0 0 .395 1.422 1.063 1.063 0 0 0 1.437-.399l3.383-5.902Zm-11.219 0a1.035 1.035 0 0 0-.394-1.422 1.064 1.064 0 0 0-1.438.398l-3.382 5.903a1.036 1.036 0 0 0 .394 1.422c.506.282 1.15.104 1.438-.399l3.382-5.902Z",
+      zod: "M2.584 3.582a2.247 2.247 0 0 1 2.112-1.479h14.617c.948 0 1.794.595 2.115 1.487l2.44 6.777a2.248 2.248 0 0 1-.624 2.443l-9.61 8.52a2.247 2.247 0 0 1-2.963.018L.776 12.773a2.248 2.248 0 0 1-.64-2.467Zm12.038 4.887-9.11 5.537 5.74 5.007c.456.399 1.139.396 1.593-.006l5.643-5.001H14.4l6.239-3.957c.488-.328.69-.947.491-1.5l-1.24-3.446a1.535 1.535 0 0 0-1.456-1.015H5.545a1.535 1.535 0 0 0-1.431 1.01l-1.228 3.37z",
+      springboot: "m23.693 10.7058-4.73-8.1844c-.4094-.7106-1.4166-1.2942-2.2402-1.2942H7.2725c-.819 0-1.8308.5836-2.2402 1.2942L.307 10.7058c-.4095.7106-.4095 1.873 0 2.5837l4.7252 8.189c.4094.7107 1.4166 1.2943 2.2402 1.2943h9.455c.819 0 1.826-.5836 2.2402-1.2942l4.7252-8.189c.4095-.7107.4095-1.8732 0-2.5838zM10.9763 5.7547c0-.5365.4377-.9742.9742-.9742s.9742.4377.9742.9742v5.8217c0 .5366-.4377.9742-.9742.9742s-.9742-.4376-.9742-.9742zm.9742 12.4294c-3.6427 0-6.6077-2.965-6.6077-6.6077.0047-2.0896.993-4.0521 2.6685-5.304a.8657.8657 0 0 1 1.2142.1788.8657.8657 0 0 1-.1788 1.2143c-2.1602 1.6048-2.612 4.6592-1.0072 6.8194 1.6049 2.1603 4.6593 2.612 6.8195 1.0072 1.2378-.9177 1.9673-2.372 1.9673-3.9157a4.8972 4.8972 0 0 0-1.9861-3.925c-.386-.2824-.466-.8284-.1836-1.2143.2824-.386.8283-.466 1.2143-.1835 1.6895 1.2471 2.6826 3.2238 2.6873 5.3228 0 3.6474-2.965 6.6077-6.6077 6.6077z",
+      astro: "M8.358 20.162c-1.186-1.07-1.532-3.316-1.038-4.944.856 1.026 2.043 1.352 3.272 1.535 1.897.283 3.76.177 5.522-.678.202-.098.388-.229.608-.36.166.473.209.95.151 1.437-.14 1.185-.738 2.1-1.688 2.794-.38.277-.782.525-1.175.787-1.205.804-1.531 1.747-1.078 3.119l.044.148a3.158 3.158 0 0 1-1.407-1.188 3.31 3.31 0 0 1-.544-1.815c-.004-.32-.004-.642-.048-.958-.106-.769-.472-1.113-1.161-1.133-.707-.02-1.267.411-1.415 1.09-.012.053-.028.104-.045.165h.002zm-5.961-4.445s3.24-1.575 6.49-1.575l2.451-7.565c.092-.366.36-.614.662-.614.302 0 .57.248.662.614l2.45 7.565c3.85 0 6.491 1.575 6.491 1.575L16.088.727C15.93.285 15.663 0 15.303 0H8.697c-.36 0-.615.285-.784.727l-5.516 14.99z",
+      mysql: "M16.405 5.501c-.115 0-.193.014-.274.033v.013h.014c.054.104.146.18.214.273.054.107.1.214.154.32l.014-.015c.094-.066.14-.172.14-.333-.04-.047-.046-.094-.08-.14-.04-.067-.126-.1-.18-.153zM5.77 18.695h-.927a50.854 50.854 0 00-.27-4.41h-.008l-1.41 4.41H2.45l-1.4-4.41h-.01a72.892 72.892 0 00-.195 4.41H0c.055-1.966.192-3.81.41-5.53h1.15l1.335 4.064h.008l1.347-4.064h1.095c.242 2.015.384 3.86.428 5.53zm4.017-4.08c-.378 2.045-.876 3.533-1.492 4.46-.482.716-1.01 1.073-1.583 1.073-.153 0-.34-.046-.566-.138v-.494c.11.017.24.026.386.026.268 0 .483-.075.647-.222.197-.18.295-.382.295-.605 0-.155-.077-.47-.23-.944L6.23 14.615h.91l.727 2.36c.164.536.233.91.205 1.123.4-1.064.678-2.227.835-3.483zm12.325 4.08h-2.63v-5.53h.885v4.85h1.745zm-3.32.135l-1.016-.5c.09-.076.177-.158.255-.25.433-.506.648-1.258.648-2.253 0-1.83-.718-2.746-2.155-2.746-.704 0-1.254.232-1.65.697-.43.508-.646 1.256-.646 2.245 0 .972.19 1.686.574 2.14.35.41.877.615 1.583.615.264 0 .506-.033.725-.098l1.325.772.36-.622zM15.5 17.588c-.225-.36-.337-.94-.337-1.736 0-1.393.424-2.09 1.27-2.09.443 0 .77.167.977.5.224.362.336.936.336 1.723 0 1.404-.424 2.108-1.27 2.108-.445 0-.77-.167-.978-.5zm-1.658-.425c0 .47-.172.856-.516 1.156-.344.3-.803.45-1.384.45-.543 0-1.064-.172-1.573-.515l.237-.476c.438.22.833.328 1.19.328.332 0 .593-.073.783-.22a.754.754 0 00.3-.615c0-.33-.23-.61-.648-.845-.388-.213-1.163-.657-1.163-.657-.422-.307-.632-.636-.632-1.177 0-.45.157-.81.47-1.085.315-.278.72-.415 1.22-.415.512 0 .98.136 1.4.41l-.213.476a2.726 2.726 0 00-1.064-.23c-.283 0-.502.068-.654.206a.685.685 0 00-.248.524c0 .328.234.61.666.85.393.215 1.187.67 1.187.67.433.305.648.63.648 1.168zm9.382-5.852c-.535-.014-.95.04-1.297.188-.1.04-.26.04-.274.167.055.053.063.14.11.214.08.134.218.313.346.407.14.11.28.216.427.31.26.16.555.255.81.416.145.094.293.213.44.313.073.05.12.14.214.172v-.02c-.046-.06-.06-.147-.105-.214-.067-.067-.134-.127-.2-.193a3.223 3.223 0 00-.695-.675c-.214-.146-.682-.35-.77-.595l-.013-.014c.146-.013.32-.066.46-.106.227-.06.435-.047.67-.106.106-.027.213-.06.32-.094v-.06c-.12-.12-.21-.283-.334-.395a8.867 8.867 0 00-1.104-.823c-.21-.134-.476-.22-.697-.334-.08-.04-.214-.06-.26-.127-.12-.146-.19-.34-.275-.514a17.69 17.69 0 01-.547-1.163c-.12-.262-.193-.523-.34-.763-.69-1.137-1.437-1.826-2.586-2.5-.247-.14-.543-.2-.856-.274-.167-.008-.334-.02-.5-.027-.11-.047-.216-.174-.31-.235-.38-.24-1.364-.76-1.644-.072-.18.434.267.862.422 1.082.115.153.26.328.34.5.047.116.06.235.107.356.106.294.207.622.347.897.073.14.153.287.247.413.054.073.146.107.167.227-.094.136-.1.334-.154.5-.24.757-.146 1.693.194 2.25.107.166.362.534.703.393.3-.12.234-.5.32-.835.02-.08.007-.133.048-.187v.015c.094.188.188.367.274.555.206.328.566.668.867.895.16.12.287.328.487.402v-.02h-.015c-.043-.058-.1-.086-.154-.133a3.445 3.445 0 01-.35-.4 8.76 8.76 0 01-.747-1.218c-.11-.21-.202-.436-.29-.643-.04-.08-.04-.2-.107-.24-.1.146-.247.273-.32.453-.127.288-.14.642-.188 1.01-.027.007-.014 0-.027.014-.214-.052-.287-.274-.367-.46-.2-.475-.233-1.238-.06-1.785.047-.14.247-.582.167-.716-.042-.127-.174-.2-.247-.303a2.478 2.478 0 01-.24-.427c-.16-.374-.24-.788-.414-1.162-.08-.173-.22-.354-.334-.513-.127-.18-.267-.307-.368-.52-.033-.073-.08-.194-.027-.274.014-.054.042-.075.094-.09.088-.072.335.022.422.062.247.1.455.194.662.334.094.066.195.193.315.226h.14c.214.047.455.014.655.073.355.114.675.28.962.46a5.953 5.953 0 012.085 2.286c.08.154.115.295.188.455.14.33.313.663.455.982.14.315.275.636.476.897.1.14.502.213.682.286.133.06.34.115.46.188.23.14.454.3.67.454.11.076.443.243.463.378z",
+      mongodb: "M17.193 9.555c-1.264-5.58-4.252-7.414-4.573-8.115-.28-.394-.53-.954-.735-1.44-.036.495-.055.685-.523 1.184-.723.566-4.438 3.682-4.74 10.02-.282 5.912 4.27 9.435 4.888 9.884l.07.05A73.49 73.49 0 0111.91 24h.481c.114-1.032.284-2.056.51-3.07.417-.296.604-.463.85-.693a11.342 11.342 0 003.639-8.464c.01-.814-.103-1.662-.197-2.218zm-5.336 8.195s0-8.291.275-8.29c.213 0 .49 10.695.49 10.695-.381-.045-.765-1.76-.765-2.405z",
+      git: "M13.09 23.549a1.54 1.54 0 0 1-2.18 0L.451 13.089a1.54 1.54 0 0 1 0-2.179l7.191-7.19 2.733 2.733a1.85 1.85 0 0 0 .964 2.326v6.66a1.849 1.849 0 1 0 1.54 0V8.957l2.508 2.508a1.85 1.85 0 1 0 1.09-1.09l-2.634-2.634a1.85 1.85 0 0 0-2.378-2.377L8.73 2.63 10.91.451a1.54 1.54 0 0 1 2.179 0l10.459 10.46a1.54 1.54 0 0 1 0 2.179z",
+      docker: "M13.983 11.078h2.119a.186.186 0 00.186-.185V9.006a.186.186 0 00-.186-.186h-2.119a.185.185 0 00-.185.185v1.888c0 .102.083.185.185.185m-2.954-5.43h2.118a.186.186 0 00.186-.186V3.574a.186.186 0 00-.186-.185h-2.118a.185.185 0 00-.185.185v1.888c0 .102.082.185.185.185m0 2.716h2.118a.187.187 0 00.186-.186V6.29a.186.186 0 00-.186-.185h-2.118a.185.185 0 00-.185.185v1.887c0 .102.082.185.185.186m-2.93 0h2.12a.186.186 0 00.184-.186V6.29a.185.185 0 00-.185-.185H8.1a.185.185 0 00-.185.185v1.887c0 .102.083.185.185.186m-2.964 0h2.119a.186.186 0 00.185-.186V6.29a.185.185 0 00-.185-.185H5.136a.186.186 0 00-.186.185v1.887c0 .102.084.185.186.186m5.893 2.715h2.118a.186.186 0 00.186-.185V9.006a.186.186 0 00-.186-.186h-2.118a.185.185 0 00-.185.185v1.888c0 .102.082.185.185.185m-2.93 0h2.12a.185.185 0 00.184-.185V9.006a.185.185 0 00-.184-.186h-2.12a.185.185 0 00-.184.185v1.888c0 .102.083.185.185.185m-2.964 0h2.119a.185.185 0 00.185-.185V9.006a.185.185 0 00-.184-.186h-2.12a.186.186 0 00-.186.186v1.887c0 .102.084.185.186.185m-2.92 0h2.12a.185.185 0 00.184-.185V9.006a.185.185 0 00-.184-.186h-2.12a.185.185 0 00-.184.185v1.888c0 .102.082.185.185.185M23.763 9.89c-.065-.051-.672-.51-1.954-.51-.338.001-.676.03-1.01.087-.248-1.7-1.653-2.53-1.716-2.566l-.344-.199-.226.327c-.284.438-.49.922-.612 1.43-.23.97-.09 1.882.403 2.661-.595.332-1.55.413-1.744.42H.751a.751.751 0 00-.75.748 11.376 11.376 0 00.692 4.062c.545 1.428 1.355 2.48 2.41 3.124 1.18.723 3.1 1.137 5.275 1.137.983.003 1.963-.086 2.93-.266a12.248 12.248 0 003.823-1.389c.98-.567 1.86-1.288 2.61-2.136 1.252-1.418 1.998-2.997 2.553-4.4h.221c1.372 0 2.215-.549 2.68-1.009.309-.293.55-.65.707-1.046l.098-.288Z",
+      postman: "M13.527.099C6.955-.744.942 3.9.099 10.473c-.843 6.572 3.8 12.584 10.373 13.428 6.573.843 12.587-3.801 13.428-10.374C24.744 6.955 20.101.943 13.527.099zm2.471 7.485a.855.855 0 0 0-.593.25l-4.453 4.453-.307-.307-.643-.643c4.389-4.376 5.18-4.418 5.996-3.753zm-4.863 4.861l4.44-4.44a.62.62 0 1 1 .847.903l-4.699 4.125-.588-.588zm.33.694l-1.1.238a.06.06 0 0 1-.067-.032.06.06 0 0 1 .01-.073l.645-.645.512.512zm-2.803-.459l1.172-1.172.879.878-1.979.426a.074.074 0 0 1-.085-.039.072.072 0 0 1 .013-.093zm-3.646 6.058a.076.076 0 0 1-.069-.083.077.077 0 0 1 .022-.046h.002l.946-.946 1.222 1.222-2.123-.147zm2.425-1.256a.228.228 0 0 0-.117.256l.203.865a.125.125 0 0 1-.211.117h-.003l-.934-.934-.294-.295 3.762-3.758 1.82-.393.874.874c-1.255 1.102-2.971 2.201-5.1 3.268zm5.279-3.428h-.002l-.839-.839 4.699-4.125a.952.952 0 0 0 .119-.127c-.148 1.345-2.029 3.245-3.977 5.091zm3.657-6.46l-.003-.002a1.822 1.822 0 0 1 2.459-2.684l-1.61 1.613a.119.119 0 0 0 0 .169l1.247 1.247a1.817 1.817 0 0 1-2.093-.343zm2.578 0a1.714 1.714 0 0 1-.271.218h-.001l-1.207-1.207 1.533-1.533c.661.72.637 1.832-.054 2.522zM18.855 6.05a.143.143 0 0 0-.053.157.416.416 0 0 1-.053.45.14.14 0 0 0 .023.197.141.141 0 0 0 .084.03.14.14 0 0 0 .106-.05.691.691 0 0 0 .087-.751.138.138 0 0 0-.194-.033z",
+      cypress: "M11.998.0195c-.8642 0-1.6816.1101-2.1445.1934v.002C4.1731 1.2283 0 6.1368 0 12.0018c0 1.1265.1573 2.2328.4648 3.3028.0387.1453.0915.2993.1368.4473 1.607 4.865 6.2245 8.226 11.3925 8.2285.0651 0 .2518-.0003.502-.0118.8564-.0353 1.6228-.5734 1.9512-1.369l.4736-1.1544L20.4258 8.043H18.621l-2.3164 5.871-2.334-5.871h-1.9082l3.2734 8.0117c-.8115 1.9702-1.6252 3.9395-2.4355 5.9101-.0808.1945-.2655.3284-.4727.336-.144.005-.285.0098-.4316.0098-4.5848 0-8.6672-3.0695-9.9277-7.4649a10.3058 10.3058 0 0 1-.3985-2.8437c0-5.0887 3.6521-9.3404 8.6035-10.164.2214-.037.8885-.1446 1.7246-.1446 4.4166 0 8.269 2.732 9.7305 6.8476.0558.144.0977.293.1465.4395.299.9746.4531 1.9887.4531 3.0215 0 4.5696-2.9413 8.5326-7.3164 9.8613l.4863 1.5996c5.085-1.546 8.4995-6.1518 8.502-11.459 0-1.5491-.2983-2.8706-.6504-3.8926-.0432-.1212-.0873-.2422-.1309-.3633h-.002C21.4577 3.0954 17.0444.0195 11.998.0195ZM8.4336 7.8906c-1.1999 0-2.1747.3852-2.9805 1.1758-.8007.7856-1.205 1.7736-1.205 2.9356 0 1.1544.4068 2.1368 1.205 2.9199.8058.7906 1.7806 1.1738 2.9805 1.1738 1.705 0 3.1556-.955 3.7871-2.4883l.0332-.082-1.6289-.5547c-.168.4563-.7552 1.4883-2.1914 1.4883-.6745 0-1.2437-.2344-1.6934-.6992-.4572-.4699-.6875-1.0632-.6875-1.7578 0-.6998.2253-1.2809.6875-1.7735.4522-.4648 1.019-.7012 1.6934-.7012 1.438 0 2.0238 1.0815 2.1934 1.4883l1.627-.5527-.0333-.084c-.629-1.5358-2.082-2.4883-3.7871-2.4883Z",
+      selenium: "M23.174 3.468l-7.416 8.322a.228.228 0 0 1-.33 0l-3.786-3.9a.228.228 0 0 1 0-.282L12.872 6a.228.228 0 0 1 .366 0l2.106 2.346a.228.228 0 0 0 .342 0l5.94-8.094A.162.162 0 0 0 21.5 0H.716a.174.174 0 0 0-.174.174v23.652A.174.174 0 0 0 .716 24h22.566a.174.174 0 0 0 .174-.174V3.6a.162.162 0 0 0-.282-.132zM6.932 21.366a5.706 5.706 0 0 1-4.05-1.44.222.222 0 0 1 0-.288l.882-1.236a.222.222 0 0 1 .33-.036 4.338 4.338 0 0 0 2.964 1.158c1.158 0 1.722-.534 1.722-1.098 0-1.752-5.7-.552-5.7-4.278 0-1.65 1.428-3 3.756-3a5.568 5.568 0 0 1 3.708 1.242.222.222 0 0 1 0 .3l-.906 1.2a.222.222 0 0 1-.318.036 4.29 4.29 0 0 0-2.706-.936c-.906 0-1.41.402-1.41.996 0 1.572 5.688.522 5.688 4.2.006 1.812-1.284 3.18-3.96 3.18zm12.438-3.432a.192.192 0 0 1-.192.192h-5.202a.06.06 0 0 0-.06.066 1.986 1.986 0 0 0 2.106 1.638 3.264 3.264 0 0 0 1.8-.6.192.192 0 0 1 .276.042l.636.93a.198.198 0 0 1-.042.264 4.71 4.71 0 0 1-2.892.9 3.726 3.726 0 0 1-3.93-3.87 3.744 3.744 0 0 1 3.81-3.852c2.196 0 3.684 1.644 3.684 4.05zm-3.684-2.748a1.758 1.758 0 0 0-1.8 1.56.06.06 0 0 0 .06.066h3.492a.06.06 0 0 0 .06-.066 1.698 1.698 0 0 0-1.812-1.56Z",
+      vercel: "m12 1.608 12 20.784H0Z",
+      claude: "m4.7144 15.9555 4.7174-2.6471.079-.2307-.079-.1275h-.2307l-.7893-.0486-2.6956-.0729-2.3375-.0971-2.2646-.1214-.5707-.1215-.5343-.7042.0546-.3522.4797-.3218.686.0608 1.5179.1032 2.2767.1578 1.6514.0972 2.4468.255h.3886l.0546-.1579-.1336-.0971-.1032-.0972L6.973 9.8356l-2.55-1.6879-1.3356-.9714-.7225-.4918-.3643-.4614-.1578-1.0078.6557-.7225.8803.0607.2246.0607.8925.686 1.9064 1.4754 2.4893 1.8336.3643.3035.1457-.1032.0182-.0728-.164-.2733-1.3539-2.4467-1.445-2.4893-.6435-1.032-.17-.6194c-.0607-.255-.1032-.4674-.1032-.7285L6.287.1335 6.6997 0l.9957.1336.419.3642.6192 1.4147 1.0018 2.2282 1.5543 3.0296.4553.8985.2429.8318.091.255h.1579v-.1457l.1275-1.706.2368-2.0947.2307-2.6957.0789-.7589.3764-.9107.7468-.4918.5828.2793.4797.686-.0668.4433-.2853 1.8517-.5586 2.9021-.3643 1.9429h.2125l.2429-.2429.9835-1.3053 1.6514-2.0643.7286-.8196.85-.9046.5464-.4311h1.0321l.759 1.1293-.34 1.1657-1.0625 1.3478-.8804 1.1414-1.2628 1.7-.7893 1.36.0729.1093.1882-.0183 2.8535-.607 1.5421-.2794 1.8396-.3157.8318.3886.091.3946-.3278.8075-1.967.4857-2.3072.4614-3.4364.8136-.0425.0304.0486.0607 1.5482.1457.6618.0364h1.621l3.0175.2247.7892.522.4736.6376-.079.4857-1.2142.6193-1.6393-.3886-3.825-.9107-1.3113-.3279h-.1822v.1093l1.0929 1.0686 2.0035 1.8092 2.5075 2.3314.1275.5768-.3218.4554-.34-.0486-2.2039-1.6575-.85-.7468-1.9246-1.621h-.1275v.17l.4432.6496 2.3436 3.5214.1214 1.0807-.17.3521-.6071.2125-.6679-.1214-1.3721-1.9246L14.38 17.959l-1.1414-1.9428-.1397.079-.674 7.2552-.3156.3703-.7286.2793-.6071-.4614-.3218-.7468.3218-1.4753.3886-1.9246.3157-1.53.2853-1.9004.17-.6314-.0121-.0425-.1397.0182-1.4328 1.9672-2.1796 2.9446-1.7243 1.8456-.4128.164-.7164-.3704.0667-.6618.4008-.5889 2.386-3.0357 1.4389-1.882.929-1.0868-.0062-.1579h-.0546l-6.3385 4.1164-1.1293.1457-.4857-.4554.0608-.7467.2307-.2429 1.9064-1.3114Z",
+      jira: "M11.571 11.513H0a5.218 5.218 0 0 0 5.232 5.215h2.13v2.057A5.215 5.215 0 0 0 12.575 24V12.518a1.005 1.005 0 0 0-1.005-1.005zm5.723-5.756H5.736a5.215 5.215 0 0 0 5.215 5.214h2.129v2.058a5.218 5.218 0 0 0 5.215 5.214V6.758a1.001 1.001 0 0 0-1.001-1.001zM23.013 0H11.455a5.215 5.215 0 0 0 5.215 5.215h2.129v2.057A5.215 5.215 0 0 0 24 12.483V1.005A1.001 1.001 0 0 0 23.013 0Z",
+      sentry: "M13.91 2.505c-.873-1.448-2.972-1.448-3.844 0L6.904 7.92a15.478 15.478 0 0 1 8.53 12.811h-2.221A13.301 13.301 0 0 0 5.784 9.814l-2.926 5.06a7.65 7.65 0 0 1 4.435 5.848H2.194a.365.365 0 0 1-.298-.534l1.413-2.402a5.16 5.16 0 0 0-1.614-.913L.296 19.275a2.182 2.182 0 0 0 .812 2.999 2.24 2.24 0 0 0 1.086.288h6.983a9.322 9.322 0 0 0-3.845-8.318l1.11-1.922a11.47 11.47 0 0 1 4.95 10.24h5.915a17.242 17.242 0 0 0-7.885-15.28l2.244-3.845a.37.37 0 0 1 .504-.13c.255.14 9.75 16.708 9.928 16.9a.365.365 0 0 1-.327.543h-2.287c.029.612.029 1.223 0 1.831h2.297a2.206 2.206 0 0 0 1.922-3.31z"
+    };
+    const GLYPH = {  // genéricos, por categoría, cuando la marca no tiene icono (p. ej. AWS no está en simple-icons)
+      languages: '<path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/>',
+      databases: '<ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/>',
+      cloud: '<path d="M7 18a4 4 0 0 1-.7-7.9A6 6 0 0 1 17.8 9 4.5 4.5 0 0 1 17.5 18z"/>',
+      testing: '<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3"/>',
+      ai: '<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>',
+      _: '<circle cx="12" cy="12" r="7"/>',
+    };
+    const { t, L, esc } = I18N;
+    const icon = (s, cat = s.category) => s.icon && ICONS[s.icon]
+      ? `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="${ICONS[s.icon]}"/></svg>`
+      : `<svg class="ic st" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${GLYPH[cat] || GLYPH._}</svg>`;
+    const rank = s => s.level === "daily" ? 0 : 1;
+    const byCat = c => SKILLS.filter(s => s.category === c).sort((a, b) => rank(a) - rank(b));
+    const P = typeof PROJECTS !== "undefined" ? PROJECTS : [];
+
+    const render = lang => {
+      const chip = s => `<li class="sk ${s.level === "daily" ? "d" : "e"}">${icon(s)}${esc(L(s.name))}<span class="sr-only"> (${esc(t(`skills.levels.${s.level}`))})</span></li>`;
+      // Lo diario primero; si hay de los dos niveles, una etiqueta visible separa el grupo de experiencia
+      const chips = l => { const d = l.filter(s => s.level === "daily"), e = l.filter(s => s.level !== "daily");
+        return d.map(chip).join("") + (d.length && e.length ? `<li class="sk-div" aria-hidden="true">${esc(t("skills.levels.familiar"))}</li>` : "") + e.map(chip).join(""); };
+      const projLink = slug => { const p = P.find(x => x.slug === slug); if (!p) return "";
+        return p.featured ? `<a href="#p-${esc(p.slug)}">${esc(L(p.title))}</a>` : esc(L(p.title)); };
+      const used = skills => { const slugs = [...new Set(skills.flatMap(s => s.usedIn || []))];
+        const order = P.map(p => p.slug); slugs.sort((a, b) => order.indexOf(a) - order.indexOf(b));
+        return slugs.length ? `<p class="sk-used">${esc(t("skills.usedIn"))} ${slugs.map(projLink).filter(Boolean).join(", ")}</p>` : ""; };
+
+      // Tecnologías: una fila por categoría, lo diario primero, y dónde se usó
+      document.getElementById("sk-body").innerHTML = `<ul class="sk-key" aria-label="${esc(t("skills.legend"))}">
+          <li><span class="sk d sw" aria-hidden="true"></span>${esc(t("skills.daily"))}</li>
+          <li><span class="sk e sw" aria-hidden="true"></span>${esc(t("skills.familiar"))}</li></ul>
+        <div class="sk-cats">${SKILL_CATEGORIES.map(byCat).filter(l => l.length).map(l => `<div class="sk-row">
+          <h3 class="mono">${esc(t(`skills.categories.${l[0].category}`))}</h3><div><ul class="sk-list" role="list">${chips(l)}</ul>${used(l)}</div></div>`).join("")}</div>`;
+
+      // Además del código: cada práctica con una prueba, lo que estoy aprendiendo y los idiomas
+      const fmt = new Intl.DateTimeFormat(lang, { month: "short", year: "numeric" });
+      const fmtYM = ym => { const [y, m] = ym.split("-").map(Number); return fmt.format(new Date(y, m - 1, 1)).replace(".", ""); };
+      const lvl = l => `<span class="lvl">${l.level === "native" ? esc(t("skills.native")) : `<span class="sr-only">${esc(t("skills.level"))}</span>${esc(l.level)}`}</span>`;
+      document.getElementById("soft-body").innerHTML = `${SOFT.practices.length ? `<ul class="practices" role="list">${SOFT.practices.map(p => `<li><h4>${esc(L(p.title))}</h4><p>${esc(L(p.detail))}</p>
+          ${p.proof ? `<p class="proof"><span aria-hidden="true">→ </span>${p.proof.href ? `<a href="${esc(p.proof.href)}">${esc(L(p.proof.text))}</a>` : esc(L(p.proof.text))}</p>` : ""}</li>`).join("")}</ul>` : ""}
+        <div class="soft-foot">
+          ${SOFT.learning.length ? `<div><h4 class="mono">${esc(t("skills.learning"))}</h4><ul class="learn" role="list">${SOFT.learning.map(x => `<li>${icon(x, "_")}<div><b>${esc(L(x.name))}</b>
+            ${x.since ? `<span class="mono">${esc(t("skills.since", { date: fmtYM(x.since) }))}</span>` : ""}<p>${esc(L(x.how))}</p></div></li>`).join("")}</ul></div>` : ""}
+          <div><h4 class="mono">${esc(t("skills.languages"))}</h4><ul class="langs" role="list">${SOFT.languages.map(l => `<li><b>${esc(L(l.name))}</b>${lvl(l)}<p>${esc(L(l.use))}</p>${l.cert ? `<p><a class="cert" href="${esc(l.cert.href)}" target="_blank" rel="noopener">${esc(L(l.cert.label))} <span aria-hidden="true">↗</span><span class="sr-only">${esc(t("a11y.newTab"))}</span></a></p>` : ""}</li>`).join("")}</ul></div>
+        </div>`;
+    };
+    I18N.on(render);
+  })();
+  </script>
+
+  <section class="block" id="sobre" aria-labelledby="ab-title">
+    <div class="inner">
+      <div class="head reveal">
+        <p class="mono" data-i18n="about.eyebrow">04 — Sobre mí</p>
+        <div><h2 id="ab-title"></h2></div>
+      </div>
+      <div class="ab-col" id="ab-body"></div>
+    </div>
+  </section>
+
+  <script>
+  /* ---------- Datos — en Astro: src/data/about.ts (tipado) ----------
+     type Text = string | { es: string; en: string };
+     type About = {
+       heading: [text: Text, accent: Text];
+       bio: Text[];                                 // 2 párrafos cortos, en primera persona
+       quote: Text;                                 // la frase destacada, entre los dos párrafos
+       qa: { q: Text; a: Text }[];                  // 3–5 preguntas que haría alguien antes de contratarte
+       facts: { label: Text; value: Text }[];       // lo práctico: base, zona horaria, modalidad, disponibilidad…
+     } */
+  const ABOUT = {
+    // Datos del CV y respuestas confirmadas por ti.
+    heading: [{ es: "Quién hay", en: "A bit" }, { es: "detrás", en: "about me" }],
+    bio: [
+      { es: "Soy Olvin, ingeniero de software en Tegucigalpa, Honduras. Me enfoco en el backend y en automatizar procesos; desde 2023 he trabajado entre el desarrollo y el QA en productos de fintech, salud, seguros y educación.",
+        en: "I'm Olvin, a software engineer based in Tegucigalpa, Honduras. I focus on backend work and process automation; since 2023 I've worked across development and QA on fintech, healthcare, insurance and education products." },
+      { es: "En mi último trabajo, en TCEvaluator, lo apliqué a sistemas con IA.",
+        en: "In my last role, at TCEvaluator, I applied that to AI-powered systems." },
+    ],
+    // Se muestra grande entre los dos párrafos de la bio
+    quote: { es: "Venir de QA me hace pensar en cómo puede fallar algo antes de construirlo.", en: "Coming from QA, I think about how something can break before I build it." },
+    qa: [
+      { q: { es: "¿Qué problemas disfrutas?", en: "What problems do you enjoy?" },
+        a: { es: "Sobre todo los de backend. Disfruto automatizar procesos que todavía se hacen a mano y buscar una solución creativa cuando la obvia no alcanza.",
+             en: "Backend problems, above all. I enjoy automating processes that are still done by hand — and finding a creative solution when the obvious one falls short." } },
+      { q: { es: "¿Cómo es trabajar contigo?", en: "What's it like to work with you?" },
+        a: { es: "Como QA en el banco era muy detallista: me aseguraba de probar cada escenario. Como desarrollador me obsesiona que el código esté bien escrito: arquitecturas limpias, patrones de diseño y refactorizar cuando hace falta. En equipo cumplo con lo que me toca, aprendo de los demás y comparto lo que sé.",
+             en: "As a QA at the bank I was detail-obsessed and made sure every scenario was tested. As a developer I care a lot about well-written code: clean architecture, design patterns and refactoring when it's needed. On a team, I own my part, learn from others and share what I know." } },
+      { q: { es: "¿Qué estás buscando?", en: "What are you looking for?" },
+        a: { es: "Un equipo, grande o pequeño, en remoto o híbrido, donde pueda crecer en backend y en cloud, sobre todo AWS.",
+             en: "A team — big or small, remote or hybrid — where I can grow in backend and cloud, especially AWS." } },
+      { q: { es: "¿Y fuera del código?", en: "And outside of code?" },
+        a: { es: "Viajar siempre que puedo, salir a correr y el gym. Para desconectar: anime y películas de terror y ciencia ficción.",
+             en: "Traveling whenever I can, running and the gym. To unwind: anime, horror and sci-fi movies." } },
+    ],
+    facts: [
+      { label: { es: "Base", en: "Based in" },          value: "Tegucigalpa, Honduras" },
+      { label: { es: "Zona horaria", en: "Time zone" },   value: "GMT−6" },
+      { label: { es: "Formación", en: "Education" },      value: { es: "Ing. en Sistemas Computacionales · UNAH, 2023", en: "B.S. in Systems Engineering · UNAH, 2023" } },
+      { label: { es: "Sectores", en: "Industries" },      value: { es: "Fintech, salud, seguros, educación", en: "Fintech, healthcare, insurance, education" } },
+      { label: { es: "Modalidad", en: "Work mode" },     value: { es: "Remoto o híbrido", en: "Remote or hybrid" } },
+      { label: { es: "Busco", en: "Looking for" },        value: { es: "Backend o ingeniería de software", en: "Backend or software engineering roles" } },
+    ],
+  };
+
+  /* ---------- Componente (en Astro: About.astro) ---------- */
+  (() => {
+    const { L, esc } = I18N, A = ABOUT;
+    I18N.on(() => {
+      document.getElementById("ab-title").innerHTML = `${esc(L(A.heading[0]))} <em class="s">${esc(L(A.heading[1]))}</em>`;
+      document.getElementById("ab-body").innerHTML = `<div class="ab-bio"><p>${esc(L(A.bio[0]))}</p><p class="ab-quote">${esc(L(A.quote))}</p>${A.bio.slice(1).map(p => `<p>${esc(L(p))}</p>`).join("")}</div>
+        <div class="ab-qa">${A.qa.map(x => `<div><h3>${esc(L(x.q))}</h3><p>${esc(L(x.a))}</p></div>`).join("")}</div>
+        <dl class="facts">${A.facts.map(f => `<div><dt>${esc(L(f.label))}</dt><dd>${esc(L(f.value))}</dd></div>`).join("")}</dl>`;
+    });
+  })();
+  </script>
+
+  <section class="block" id="contacto" aria-labelledby="ct-title">
+    <div class="inner">
+      <div class="head reveal">
+        <p class="mono" data-i18n="contact.eyebrow">05 — Contacto</p>
+        <div><h2 id="ct-title"></h2><p id="ct-intro"></p></div>
+      </div>
+      <div class="ct-col" id="ct-body"></div>
+      <p class="sr-only" role="status" id="ct-live"></p>
+    </div>
+  </section>
+
+  <script>
+  /* ---------- Datos — en Astro: src/data/contact.ts (tipado) ----------
+     type Text = string | { es: string; en: string };
+     type Contact = {
+       heading: [text: Text, accent: Text];
+       intro: Text;
+       email: string;
+       timezone: string;                                  // IANA (p. ej. "America/Mexico_City"): tu hora aquí y en la cabecera
+       availability: { open: boolean; text: Text };
+       response: Text;                                    // cuánto tardas en responder, en serio
+       links: { label: string; handle: string; href: string }[];
+       cv: { href: Text; meta: Text };                    // un PDF por idioma: el CV en inglés para reclutadores internacionales
+     } */
+  const CONTACT = {
+    heading: [{ es: "¿Buscas a alguien para tu equipo?", en: "Hiring for your team?" }, { es: "Hablemos.", en: "Let's talk." }],
+    intro: { es: "Cuéntame el puesto, el equipo y la modalidad, y te envío lo que necesites para avanzar: CV, detalles de un proyecto o una llamada.",
+             en: "Tell me about the role, the team and the setup, and I'll send whatever helps you move forward: my CV, project details or a call." },
+    email: "olvin.ramos1999@gmail.com",
+    timezone: "America/Tegucigalpa",
+    availability: { open: true, text: { es: "Disponible para empezar ya", en: "Available to start now" } },
+    response: { es: "Respondo en 24–48 h laborables", en: "I reply within 1–2 business days" },   // ⚠️ ajústalo a lo que de verdad cumples
+    links: [
+      // Si personalizas la URL pública en LinkedIn (p. ej. /in/olvin-ramos), cámbiala aquí y en los CVs.
+      { label: "LinkedIn", handle: "Olvin Mauricio Ramos Zavala", href: "https://www.linkedin.com/in/olvin-mauricio-ramos-zavala-a0278a212" },
+      // GitHub: hoy el perfil sale vacío (0 repos públicos, 1 contribución). Actívalo cuando tenga actividad visible:
+      // { label: "GitHub", handle: "@olvinramos1999-oss", href: "https://github.com/olvinramos1999-oss" },
+    ],
+    cv: { href: { es: "cv/olvin-ramos-cv-es.pdf", en: "cv/olvin-ramos-cv-en.pdf" }, meta: { es: "PDF · 62 KB", en: "PDF · 61 KB" } },
+  };
+
+  /* ---------- Componente (en Astro: Contact.astro) ---------- */
+  (() => {
+    const { t, L, esc } = I18N, C = CONTACT;
+    const live = document.getElementById("ct-live"), box = document.getElementById("ct-body");
+    const timeNow = () => new Date().toLocaleTimeString(I18N.lang, { hour: "2-digit", minute: "2-digit", timeZone: C.timezone });
+    const offset = (new Intl.DateTimeFormat("en", { timeZone: C.timezone, timeZoneName: "shortOffset" }).formatToParts(new Date()).find(p => p.type === "timeZoneName") || {}).value || "";
+
+    I18N.on(() => {
+      const ext = `<span class="sr-only">${esc(t("a11y.newTab"))}</span>`;
+      document.getElementById("ct-title").innerHTML = `${esc(L(C.heading[0]))} <em class="s">${esc(L(C.heading[1]))}</em>`;
+      document.getElementById("ct-intro").textContent = L(C.intro);
+      box.innerHTML = `<div class="ct-d">
+        <div class="ct-main">
+          <p class="mono">${esc(t("contact.email"))}</p>
+          <a class="ct-email" href="mailto:${esc(C.email)}">${esc(C.email)}</a>
+          <div class="ct-actions">
+            <a class="btn primary" href="mailto:${esc(C.email)}"><span>${esc(t("contact.write"))}</span> <span aria-hidden="true">→</span></a>
+            <button type="button" class="btn ghost copy" data-copy>${esc(t("contact.copy"))}<span class="sr-only">${esc(t("contact.copyWhat"))}</span></button>
+          </div>
+          <p class="ct-status"><span class="dot-ok${C.availability.open ? "" : " off"}" aria-hidden="true"></span>${esc(L(C.availability.text))}</p>
+          <p class="ct-status sub">${esc(L(C.response))}</p>
+          <p class="ct-clock">${esc(t("contact.myTime"))}: <time id="ct-time">${timeNow()}</time> ${esc(offset)}</p>
+        </div>
+        <ul class="ct-dir" role="list">
+          ${C.links.map(l => `<li><a class="row" href="${esc(l.href)}" target="_blank" rel="noopener"><span class="mono">${esc(l.label)}</span><span class="v">${esc(l.handle)}</span><span class="go" aria-hidden="true">↗</span>${ext}</a></li>`).join("")}
+          <li><a class="row" href="${esc(L(C.cv.href))}" download><span class="mono">CV</span><span class="v">${esc(L(C.cv.meta))}</span><span class="go" aria-hidden="true">↓</span><span class="sr-only">${esc(t("contact.download"))}</span></a></li>
+        </ul></div>`;
+      // Todos los enlaces al CV (hero, experiencia, dock) apuntan al PDF del idioma activo
+      document.querySelectorAll("[data-cv]").forEach(a => a.setAttribute("href", L(C.cv.href)));
+    });
+
+    // Copiar el correo (aviso visible y para lector de pantalla); delegado para sobrevivir a los re-pintados
+    box.addEventListener("click", async e => {
+      const btn = e.target.closest("[data-copy]"); if (!btn) return;
+      try { await navigator.clipboard.writeText(C.email); } catch (err) { live.textContent = t("contact.copyFail", { email: C.email }); return; }
+      btn.firstChild.textContent = t("contact.copied"); live.textContent = t("contact.copiedLive");
+      setTimeout(() => { btn.firstChild.textContent = t("contact.copy"); live.textContent = ""; }, 2000);
+    });
+    setInterval(() => { const el = document.getElementById("ct-time"); if (el) el.textContent = timeNow(); }, 15000);
+  })();
+  </script>
+
+  </main>
+
+  <footer><span class="mono">© 2026 Olvin Ramos</span><span class="mono" data-i18n="footer.built">Hecho con Astro</span></footer>
+
+  <nav class="dock" aria-label="Menú principal" data-i18n-attr="aria-label: a11y.mainNav">
+    <a href="#top" class="on" aria-current="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 11l8-6 8 6v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/></svg><span class="t" data-i18n="nav.top">Inicio</span></a>
+    <a href="#experiencia"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/></svg><span class="t" data-i18n="nav.experience">Experiencia</span></a>
+    <a href="#proyectos"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg><span class="t" data-i18n="nav.work">Proyectos</span></a>
+    <a href="#habilidades"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 12.5l9 5 9-5M3 17l9 5 9-5"/></svg><span class="t" data-i18n="nav.skills">Habilidades</span></a>
+    <a href="#sobre"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="4"/><path d="M5 20c1.5-3.5 4-5 7-5s5.5 1.5 7 5"/></svg><span class="t" data-i18n="nav.about">Sobre mí</span></a>
+    <a href="#contacto"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg><span class="t" data-i18n="nav.contact">Contacto</span></a>
+    <span class="sep" aria-hidden="true"></span>
+    <a href="#" data-cv><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg><span class="t">CV</span></a>
+  </nav>
+
+  <details class="lab" id="lab" open>
+    <summary>Panel de estilo</summary>
+    <div class="body">
+      <div class="lbl">Paleta</div>
+      <div class="opts two" id="pals"></div>
+      <div class="lbl">Tipografía principal</div>
+      <div class="opts" id="fonts"></div>
+      <div class="lbl">Palabra de acento</div>
+      <div class="opts" id="accents"></div>
+      <div class="row" style="margin-top:8px"><button id="replay">↻ Repetir entrada</button><button id="reset">Restablecer</button></div>
+      <div class="now" id="now"></div>
+    </div>
+  </details>
+
+<script>
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // Hora local
+  const clock = document.getElementById("clock");
+  // Tu hora (no la del visitante): usa la zona horaria de CONTACT
+  const tick = () => clock.textContent = new Date().toLocaleTimeString(I18N.lang, { hour: "2-digit", minute: "2-digit", timeZone: typeof CONTACT !== "undefined" ? CONTACT.timezone : undefined });
+  tick(); setInterval(tick, 15000);
+
+  // Titular: se parte en letras para la entrada única (solo la primera vez; al cambiar de idioma se pone el texto tal cual)
+  const title = document.getElementById("title");
+  const split = () => {
+    let ci = 0;
+    title.querySelectorAll(".l1, .l2").forEach(line => {
+      line.setAttribute("aria-hidden", "true");
+      const txt = line.textContent; line.textContent = "";
+      txt.split(" ").forEach((w, k, arr) => {
+        const word = document.createElement("span"); word.className = "w";
+        [...w].forEach(c => { const s = document.createElement("span"); s.className = "ch"; s.textContent = c; s.style.setProperty("--c", ci++); word.append(s); });
+        line.append(word); if (k < arr.length - 1) line.append(" ");
+      });
+    });
+  };
+  const run = () => { split(); title.classList.add("run"); };
+  const setTitle = () => {
+    const l1 = I18N.t("hero.line1"), l2 = I18N.t("hero.line2");
+    title.setAttribute("aria-label", `${l1} ${l2}`);
+    title.querySelector(".l1").textContent = l1; title.querySelector(".l2").textContent = l2;
+    // Sin volver a partir en letras: el texto nuevo aparece tal cual, sin repetir la entrada
+  };
+  let started = false;
+  I18N.on(() => {
+    tick(); setTitle();
+    if (!started) { started = true; if (!reduce) document.fonts.ready.then(run); }
+  });
+
+  // El blur se desplaza un poco en horizontal con el scroll (la única respuesta al usuario)
+  const rot = document.querySelector(".streaks .rot");
+  let ticking = false;
+  addEventListener("scroll", () => {
+    if (reduce || ticking) return; ticking = true;
+    requestAnimationFrame(() => { rot.style.setProperty("--sx", Math.min(scrollY, innerHeight) * -.12 + "px"); ticking = false; });
+  }, { passive: true });
+
+  // Aparición simple de secciones
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: .15, rootMargin: "0px 0px -8% 0px" });
+  document.querySelectorAll(".reveal").forEach((el, i) => { io.observe(el); });
+
+  // Dock: marca la sección visible
+  const links = [...document.querySelectorAll(".dock a[href^='#']")].filter(a => a.getAttribute("href").length > 1);
+  const spy = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return;
+    links.forEach(a => { const on = a.getAttribute("href") === "#" + e.target.id; a.classList.toggle("on", on); on ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current"); });
+  }), { rootMargin: "-45% 0px -50% 0px" });
+  ["top", "experiencia", "proyectos", "habilidades", "sobre", "contacto"].forEach(id => spy.observe(document.getElementById(id)));
+
+  // Dock: se esconde al bajar y vuelve al subir. En escritorio no aparece sobre el hero (ya está la cabecera).
+  const dock = document.querySelector(".dock"), wide = matchMedia("(min-width: 861px)");
+  let lastY = scrollY, dockRaf = false;
+  const placeDock = () => {
+    const y = scrollY, heroEnd = document.querySelector(".hero").offsetHeight * .8;
+    const atEnd = y + innerHeight >= document.documentElement.scrollHeight - 40;
+    const goingDown = y > lastY + 4, goingUp = y < lastY - 4;
+    if (wide.matches && y < heroEnd) dock.classList.add("hide");
+    else if (!wide.matches && y < 120) dock.classList.remove("hide");
+    else if (atEnd || goingUp) dock.classList.remove("hide");
+    else if (goingDown) dock.classList.add("hide");
+    lastY = y; dockRaf = false;
+  };
+  addEventListener("scroll", () => { if (!dockRaf) { dockRaf = true; requestAnimationFrame(placeDock); } }, { passive: true });
+  wide.addEventListener("change", placeDock); placeDock();
+
+  /* ---------- Panel de estilo (solo para elegir; no va al sitio final) ---------- */
+  // [fondo, superficie, primario, acento, texto, apagado] — todas oscuras, acentos sobrios
+  const PALETTES = {
+    "Aurora":            ["#06081A", "#0E1233", "#1A2463", "#9B7FF5", "#E3E4F2", "#8E93B8"],
+    "Tinta y hueso":     ["#0B0D12", "#14171F", "#1E2433", "#D9CBB0", "#EDEAE3", "#8D8F96"],
+    "Navy y oro viejo":  ["#070B14", "#0F1626", "#172645", "#C2A36B", "#ECE6DA", "#8E94A3"],
+    "Azul pizarra":      ["#080B12", "#10151F", "#1B2740", "#8FA9D6", "#E3E7EE", "#8790A2"],
+    "Medianoche y salvia": ["#080C12", "#111821", "#1B2A35", "#9DB5A0", "#E4E7E2", "#8A938F"],
+    "Petróleo":          ["#061012", "#0C1A1D", "#12313A", "#6FB3A8", "#E2ECEA", "#85A09C"],
+    "Grafito y azul":    ["#0A0B0D", "#131518", "#1E2229", "#7E9BDB", "#E8E9EC", "#8B8F98"],
+    "Ciruela":           ["#0B0910", "#151220", "#261F3D", "#B6A3D9", "#EAE6F0", "#928CA3"],
+    "Terracota":         ["#0C0A0B", "#171315", "#2A1E22", "#D4876C", "#EEE7E1", "#978C88"],
+    "Burdeos":           ["#0B0809", "#160F12", "#2C141C", "#CC8291", "#EFE6E6", "#998A8D"],
+    // Exploración editorial (dic 2026). 7.º valor opcional = verde de "Disponible" (las claras lo necesitan más oscuro)
+    "Noir y bermellón":     ["#0C0B0A", "#171513", "#2B1611", "#F0684F", "#F2EEE8", "#948E86"],
+    "Medianoche y champán (elegida)": ["#0A0A0E", "#141419", "#22202B", "#E2C79C", "#F1ECE4", "#918B83"],
+    "Ultramar":             ["#06070D", "#0E1019", "#0E1A5C", "#7C93FF", "#ECEEF5", "#8C91A3"],
+    "Ácido":                ["#0B0B0A", "#151514", "#1E2412", "#D6F25C", "#EFEFEA", "#8F8F88"],
+    "Papel y tinta roja":   ["#F3EFE7", "#E9E3D7", "#3A1712", "#B42318", "#16130F", "#5E584F", "#17804F"],
+    "Hueso y cobalto":      ["#EEECE7", "#E2DFD8", "#0F1E6B", "#1F3FD1", "#111318", "#5A5D66", "#17804F"],
+    "Arena y óxido":        ["#F1EBE1", "#E6DDCF", "#3B1F12", "#943B17", "#1B1714", "#635A52", "#17804F"],
+  };
+  // nombre: [familia, peso h1, peso h2, interletrado]
+  const FONTS = {
+    "Inter Tight":         ['"Inter Tight"', 600, 500, "-.05em"],
+    "Lato":                ['"Lato"', 700, 400, "-.025em"],
+    "Manrope":             ['"Manrope"', 700, 600, "-.045em"],
+    "DM Sans":             ['"DM Sans"', 600, 500, "-.045em"],
+    "Plus Jakarta Sans":   ['"Plus Jakarta Sans"', 600, 500, "-.04em"],
+    "Outfit":              ['"Outfit"', 500, 400, "-.035em"],
+    "Geist (elegida)":     ['"Geist"', 600, 500, "-.05em"],
+    "Sora":                ['"Sora"', 600, 500, "-.05em"],
+    "Space Grotesk":       ['"Space Grotesk"', 600, 500, "-.045em"],
+    "Work Sans":           ['"Work Sans"', 600, 500, "-.04em"],
+    "Poppins":             ['"Poppins"', 600, 500, "-.04em"],
+    "Montserrat":          ['"Montserrat"', 700, 600, "-.04em"],
+    "Bricolage Grotesque": ['"Bricolage Grotesque"', 600, 500, "-.045em"],
+    "Syne":                ['"Syne"', 700, 600, "-.03em"],
+  };
+  // nombre: [familia, estilo, peso, tamaño, interletrado]
+  const ACCENTS = {
+    "Instrument Serif":   ['"Instrument Serif"', "italic", 400, "1.1em", "-.02em"],
+    "Playfair Display":   ['"Playfair Display"', "italic", 400, "1em", "-.02em"],
+    "Fraunces":           ['"Fraunces"', "italic", 400, "1em", "-.03em"],
+    "DM Serif Display":   ['"DM Serif Display"', "italic", 400, "1em", "-.02em"],
+    "Cormorant Garamond (elegida)": ['"Cormorant Garamond"', "italic", 500, "1.12em", "-.01em"],
+    "Lora":               ['"Lora"', "italic", 400, "1em", "-.02em"],
+    "Sin serif (misma fuente)": [null, "normal", null, "1em", null],
+  };
+  const DEF = { pal: "Medianoche y champán (elegida)", font: "Geist (elegida)", acc: "Cormorant Garamond (elegida)" };
+  let state = { ...DEF };
+  try { const { exp, sk, soft, ab, ct, ...saved } = JSON.parse(localStorage.getItem("hero-f-style-v2") || "{}"); Object.assign(state, saved); } catch (e) {}
+  const R = document.documentElement.style;
+
+  const apply = () => {
+    const p = PALETTES[state.pal] || PALETTES[DEF.pal];
+    ["--bg", "--surface", "--primary", "--accent", "--text", "--muted"].forEach((k, i) => R.setProperty(k, p[i]));
+    if (p[6]) R.setProperty("--ok", p[6]); else R.removeProperty("--ok");
+    const [fam, hw, h2w, ls] = FONTS[state.font] || FONTS[DEF.font];
+    R.setProperty("--sans", `${fam}, system-ui, sans-serif`); R.setProperty("--hw", hw); R.setProperty("--h2w", h2w); R.setProperty("--ls", ls);
+    const [afam, ast, aw, asz, als] = ACCENTS[state.acc] || ACCENTS[DEF.acc];
+    R.setProperty("--serif", afam ? `${afam}, serif` : "var(--sans)");
+    R.setProperty("--serif-style", ast); R.setProperty("--serif-w", aw ?? "var(--hw)");
+    R.setProperty("--serif-size", asz); R.setProperty("--serif-ls", als ?? ls);
+    document.querySelectorAll(".lab button[data-k]").forEach(b => { const on = state[b.dataset.k] === b.dataset.v; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
+    document.getElementById("now").textContent = `${state.pal} · ${state.font} + ${state.acc}`;
+    try { localStorage.setItem("hero-f-style-v2", JSON.stringify(state)); } catch (e) {}
+  };
+  const mk = (box, k, v, html, style) => { const b = document.createElement("button"); b.dataset.k = k; b.dataset.v = v; b.innerHTML = html; if (style) b.style.cssText = style; box.append(b); };
+  Object.entries(PALETTES).forEach(([n, c]) => mk(document.getElementById("pals"), "pal", n,
+    `<span class="pal"><span class="sw">${c.slice(0, 5).map(x => `<i style="background:${x}"></i>`).join("")}</span>${n}</span>`));
+  Object.entries(FONTS).forEach(([n, f]) => mk(document.getElementById("fonts"), "font", n, n, `font-family:${f[0]};font-weight:${f[1]}`));
+  Object.entries(ACCENTS).forEach(([n, a]) => mk(document.getElementById("accents"), "acc", n, a[0] ? "palabra de acento" + ` <small style="font:11px system-ui;color:#888">${n}</small>` : n,
+    a[0] ? `font-family:${a[0]};font-style:${a[1]};font-size:16px` : ""));
+
+
+
+
+  const replay = () => { if (reduce) return; title.classList.remove("run"); split(); void title.offsetWidth; title.classList.add("run"); };
+  document.getElementById("lab").addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    if (b.id === "replay") return replay();
+    if (b.id === "reset") { state = { ...DEF }; apply(); return replay(); }
+    state[b.dataset.k] = b.dataset.v; apply();
+    if (b.dataset.k === "font" || b.dataset.k === "acc") document.fonts.ready.then(replay);
+  });
+  apply();
+  if (innerWidth < 860) document.getElementById("lab").open = false;
+
+  // Idioma: selector de la cabecera + arranque (pinta todas las secciones en el idioma guardado)
+  document.querySelector(".lang-switch").addEventListener("click", e => { const b = e.target.closest("button[lang]"); if (b) I18N.set(b.lang); });
+  I18N.start();
+</script>
+</body>
+</html>

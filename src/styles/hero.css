@@ -1,0 +1,61 @@
+/* ---------- Hero ---------- */
+.hero { position: relative; min-height: 100vh; overflow: hidden; isolation: isolate; display: flex; flex-direction: column; }
+
+/* La firma: el blur horizontal de la foto se extiende detrás del titular */
+.streaks { position: absolute; inset: 0; z-index: -3; overflow: hidden; --ph: max(66vw, 100vh);   /* alto con que se pinta la foto cuadrada (object-fit: cover) */ --dy: calc((100vh - var(--ph)) * .36 + var(--ph) / 2 - 50vh); }
+/* streaks.webp (8 KB) ya trae el blur horneado: sin filtros en tiempo real */
+.streaks .rot { position: absolute; inset: 0; transform: translateX(var(--sx, 0px)); will-change: transform; }
+.streaks .rot img { position: absolute; left: 50%; top: 50%; width: 140vw; height: var(--ph); object-fit: fill;
+  transform: translate(-50%, calc(-50% + var(--dy)));
+  -webkit-mask-image: linear-gradient(180deg, transparent, #000 18%, #000 82%, transparent); mask-image: linear-gradient(180deg, transparent, #000 18%, #000 82%, transparent); }
+.photo { position: absolute; top: 0; right: 0; bottom: 0; width: 66%; z-index: -2;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, rgba(0,0,0,.25) 18%, rgba(0,0,0,.7) 36%, #000 55%);
+  mask-image: linear-gradient(90deg, transparent 0%, rgba(0,0,0,.25) 18%, rgba(0,0,0,.7) 36%, #000 55%); }
+.photo img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 36%; display: block; }
+/* Oscurece detrás del texto para que el contraste no dependa de la foto */
+.grade { position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(60% 55% at 22% 58%, color-mix(in srgb, var(--bg) 78%, transparent) 0%, transparent 74%),
+    linear-gradient(180deg, var(--bg) 0%, color-mix(in srgb, var(--bg) 35%, transparent) 14%, transparent 30%, transparent 68%, var(--bg) 100%),
+    radial-gradient(120% 90% at 60% 45%, transparent 55%, color-mix(in srgb, var(--bg) 55%, transparent) 100%); }
+.grade::after { content: ""; position: absolute; inset: 0; background: var(--primary); mix-blend-mode: color; opacity: .22; }
+
+
+/* ---------- Contenido del hero ---------- */
+.content { width: var(--shell); margin: 0 auto; flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 120px 0 150px; }
+.status { display: inline-flex; align-items: center; gap: 10px; margin-bottom: 26px; }
+.status .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--ok); }
+h1 { font-size: clamp(44px, 6.4vw, 92px); line-height: .98; font-weight: var(--hw); letter-spacing: var(--ls); max-width: 11ch; }
+h1 .l2 { display: inline-block; font-family: var(--serif); font-style: var(--serif-style); font-weight: var(--serif-w); letter-spacing: var(--serif-ls); font-size: var(--serif-size); line-height: .9; color: var(--accent); }
+/* Sobre la foto el texto apagado no alcanza AA: en el hero va más claro */
+.hero .status { color: color-mix(in srgb, var(--text) 85%, var(--muted)); }
+/* Datos rápidos bajo el lead: etiqueta + valor, como la ficha de Sobre mí */
+.hero .proof { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 14px 0; margin: -10px 0 30px; max-width: 700px; }
+.hero .proof li { display: grid; gap: 3px; padding: 0 22px; border-left: 1px solid color-mix(in srgb, var(--text) 16%, transparent); }
+.hero .proof li:first-child { padding-left: 0; border-left: 0; }
+.hero .proof strong { font-size: 16px; font-weight: 500; letter-spacing: -.005em; color: var(--text); }
+.hero .proof span { font-size: 12.5px; color: color-mix(in srgb, var(--text) 62%, var(--muted)); }
+.lead { color: color-mix(in srgb, var(--text) 80%, var(--muted)); font-size: 17px; line-height: 1.6; max-width: 40ch; margin: 28px 0 32px; }
+.actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.btn { font-size: 14px; font-weight: 500; padding: 11px 18px; border-radius: 10px; display: inline-flex; gap: 10px; align-items: center; transition: background .2s, border-color .2s, transform .2s; }
+.btn.primary { background: var(--text); color: var(--bg); }
+.btn.primary:hover { background: color-mix(in srgb, var(--text) 82%, var(--bg)); }
+.btn.ghost { border: 1px solid var(--line); background: color-mix(in srgb, var(--surface) 45%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+.btn.ghost:hover { border-color: color-mix(in srgb, var(--text) 25%, transparent); }
+.btn span { transition: transform .2s; } .btn:hover span { transform: translateX(3px); }
+
+/* Entrada única del titular: llega en la misma dirección que el blur */
+#title .w { display: inline-block; white-space: nowrap; }
+#title .ch { display: inline-block; }
+#title.run .ch { animation: arrive 1s var(--ease) both; animation-delay: calc(var(--c) * 22ms + 120ms); }
+@keyframes arrive {
+  from { opacity: 0; filter: blur(8px); transform: translateX(-60px) skewX(-8deg) scaleX(1.25); }
+  60% { opacity: 1; filter: blur(0); }
+  to { opacity: 1; filter: blur(0); transform: none; } }
+.fade { animation: fade .8s var(--ease) both; animation-delay: var(--d, .9s); }
+@keyframes fade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+/* El titular se oculta hasta que el script lo parte en letras (sin parpadeo);
+   si el script no llega a ejecutarse, aparece solo a los 2.5 s */
+.js #title:not(.run) .l1, .js #title:not(.run) .l2 { opacity: 0; animation: title-fallback 0s 2.5s forwards; }
+@keyframes title-fallback { to { opacity: 1; } }

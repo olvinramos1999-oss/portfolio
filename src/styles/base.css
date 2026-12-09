@@ -1,0 +1,63 @@
+/* Opción 2 — una sola firma: el movimiento de la foto.
+   Todo lo demás es tipografía, espacio y contenido. */
+:root {
+  /* Paleta elegida (dic 2026): Medianoche y champán */
+  --bg: #0A0A0E; --surface: #141419; --primary: #22202B; --accent: #E2C79C; --text: #F1ECE4; --muted: #918B83;
+  --ok: #3DDC97;
+  --line: color-mix(in srgb, var(--text) 10%, transparent);
+  /* Texto secundario: --muted aclarado hacia --text para que lo pequeño se lea bien (~9:1 sobre --bg) */
+  --soft: color-mix(in srgb, var(--muted) 62%, var(--text));
+  /* Tipografía elegida (dic 2026): Geist + Cormorant Garamond cursiva + JetBrains Mono */
+  /* Fuentes autoalojadas por Astro (astro.config.mjs → fonts) */
+  --sans: var(--font-geist);
+  --serif: var(--font-cormorant);
+  --mono: var(--font-mono);
+  --shell: min(1240px, calc(100% - 48px));
+  --ease: cubic-bezier(.16, .8, .25, 1);
+  /* Ajustes de la tipografía elegida */
+  --hw: 600; --h2w: 500; --ls: -.05em;
+  --serif-style: italic; --serif-w: 500; --serif-size: 1.12em; --serif-ls: -.01em;
+}
+* { box-sizing: border-box; margin: 0; }
+html { scroll-behavior: smooth; }
+body { background: var(--bg); color: var(--text); font-family: var(--sans); -webkit-font-smoothing: antialiased; }
+a { color: inherit; text-decoration: none; }
+.mono { font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: .1em; color: var(--soft); }
+em.s { font-family: var(--serif); font-style: var(--serif-style); font-weight: var(--serif-w); letter-spacing: var(--serif-ls); color: var(--accent); }
+
+
+/* ---------- Accesibilidad ---------- */
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.skip { position: absolute; left: 16px; top: -60px; z-index: 30; padding: 10px 16px; border-radius: 8px; background: var(--text); color: var(--bg); font-weight: 500; transition: top .2s; }
+.skip:focus { top: 16px; }
+main:focus { outline: none; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+.btn:focus-visible, .dock a:focus-visible { outline-offset: 2px; }
+
+
+/* ---------- Secciones ---------- */
+section.block { padding: 140px 0; border-top: 1px solid var(--line); }
+@media (min-width: 861px) {
+  .hero { min-height: 84vh; }   /* deja asomar el inicio de Experiencia: invita a bajar */
+  .content { padding-bottom: 110px; }
+  #experiencia { padding-top: 64px; }
+}
+.inner { width: var(--shell); margin: 0 auto; }
+.head { display: grid; grid-template-columns: 220px 1fr; gap: 24px; align-items: baseline; margin-bottom: 56px; }
+h2 { font-size: clamp(32px, 4.2vw, 56px); font-weight: var(--h2w); letter-spacing: calc(var(--ls) * .9); line-height: 1.02; }
+h2 em.s { font-size: calc(var(--serif-size) * .98); }
+/* El acento en serif se reserva para el hero, Contacto y la cita de Sobre mí; en el resto, titular a dos tonos */
+.block:not(#contacto) h2 em.s { font-family: inherit; font-style: normal; font-weight: inherit; letter-spacing: inherit; font-size: inherit; color: var(--soft); }
+.head p { color: var(--soft); max-width: 52ch; line-height: 1.7; margin-top: 16px; }
+
+
+footer { width: var(--shell); margin: 0 auto; padding: 26px 0 120px; border-top: 1px solid var(--line); display: flex; justify-content: space-between; gap: 16px; }
+
+/* Aparición simple al entrar en pantalla */
+/* Solo se oculta si hay JS: sin JS el contenido se ve igual */
+.js .reveal { opacity: 0; transform: translateY(16px); transition: opacity .8s var(--ease), transform .8s var(--ease); }
+.js .reveal.in { opacity: 1; transform: none; }
+
+/* Cambio de idioma (/ <-> /en/): fundido corto entre páginas con View Transitions; los navegadores sin soporte cambian sin más */
+@view-transition { navigation: auto; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .28s; animation-timing-function: ease-out; }

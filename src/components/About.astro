@@ -1,0 +1,33 @@
+---
+import type { Locale } from "../data/types";
+import { about } from "../data/about";
+import { useI18n } from "../i18n";
+import SectionHead from "./SectionHead.astro";
+
+interface Props {
+  lang: Locale;
+}
+const { lang } = Astro.props;
+const { t, L } = useI18n(lang);
+const [first, ...restBio] = about.bio;
+---
+
+<section class="block" id="sobre" aria-labelledby="ab-title">
+  <div class="inner">
+    <SectionHead eyebrow={t("about.eyebrow")} id="ab-title" title={[L(about.heading[0]), L(about.heading[1])]} />
+    <div class="ab-col">
+      <div class="ab-bio">
+        <p>{L(first)}</p>
+        <!-- Cita destacada, como en una revista -->
+        <p class="ab-quote">{L(about.quote)}</p>
+        {restBio.map((p) => <p>{L(p)}</p>)}
+      </div>
+      <div class="ab-qa">
+        {about.qa.map((x) => <div class="reveal"><h3>{L(x.q)}</h3><p>{L(x.a)}</p></div>)}
+      </div>
+      <dl class="facts">
+        {about.facts.map((f) => <div><dt>{L(f.label)}</dt><dd>{L(f.value)}</dd></div>)}
+      </dl>
+    </div>
+  </div>
+</section>
