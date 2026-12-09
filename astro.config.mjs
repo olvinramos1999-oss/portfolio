@@ -5,9 +5,12 @@ import react from "@astrojs/react";
 
 // https://astro.build/config
 export default defineConfig({
-  // ⚠️ Cambia esto por tu dominio real antes de publicar: se usa para la URL canónica,
-  // las versiones por idioma (hreflang) y la imagen al compartir (og:image necesita URL absoluta).
-  site: process.env.SITE_URL ?? "https://example.com",
+  // URL pública: se usa para la URL canónica, las versiones por idioma (hreflang) y la imagen al compartir
+  // (og:image necesita URL absoluta). Prioridad: SITE_URL (tu dominio propio, si lo configuras en Vercel)
+  // → dominio de producción que Vercel pone en cada build → marcador local.
+  site:
+    process.env.SITE_URL ??
+    (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "https://example.com"),
 
   // Español en "/" e inglés en "/en/"
   i18n: {
