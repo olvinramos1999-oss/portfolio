@@ -16,7 +16,7 @@ export const contact: Contact = {
   email: "olvin.ramos1999@gmail.com",
   timezone: "America/Tegucigalpa",
   availability: { open: true, text: { es: "Disponible para empezar ya", en: "Available to start now" } },
-  response: { es: "Respondo en 24–48 h laborables", en: "I reply within 1–2 business days" },
+  response: { es: "Respondo en 1–2 días laborables", en: "I reply within 1–2 business days" },
   links: [
     {
       label: "LinkedIn",
