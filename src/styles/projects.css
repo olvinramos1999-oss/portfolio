@@ -114,7 +114,7 @@
   .stage .cv-cols span { font-size: 2.8cqi; }
   .stage:hover .art.on .win { transform: translateY(-6px); }
   .stage-tag { position: absolute; left: 18px; top: 16px; z-index: 2; color: var(--text); pointer-events: none;
-    padding: 6px 10px; border-radius: 8px; background: color-mix(in srgb, var(--bg) 55%, transparent); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+    padding: 6px 10px; border-radius: 8px; background: color-mix(in srgb, var(--bg) 55%, transparent); backdrop-filter: blur(8px); }
   .rail ol { list-style: none; padding: 0; display: flex; gap: 8px; }
   .rail li { flex: 1; }
   .rail a { display: block; padding-top: 10px; border-top: 2px solid var(--line); color: var(--soft); font-family: var(--mono); font-size: 12px; letter-spacing: .1em; transition: color .2s, border-color .3s; }
