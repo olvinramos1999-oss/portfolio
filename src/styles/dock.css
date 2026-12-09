@@ -1,19 +1,17 @@
 /* ---------- Dock ---------- */
 .dock { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 5; display: flex; align-items: center; gap: 4px; padding: 6px;
   border-radius: 18px;
-  /* Vidrio esmerilado: reflejo de luz arriba (se lee como vidrio aunque detrás solo haya fondo oscuro) + tinte un punto
-     más claro que el fondo al 45 %. Desenfoque moderado: lo de detrás se ve como formas suaves, sin poder leerse.
+  /* Vidrio oscuro: tinte del color de superficie al 68 % + desenfoque; lo de detrás se ve como formas suaves, sin poder
+     leerse. Un borde y un filo de luz muy finos lo separan del fondo sin aclararlo.
      Solo `backdrop-filter` sin prefijo: si se añade también `-webkit-`, el minificador del build deja solo la versión
      con prefijo y Chrome/Android se quedan sin desenfoque. */
-  background:
-    linear-gradient(180deg, color-mix(in srgb, var(--text) 10%, transparent), color-mix(in srgb, var(--text) 2%, transparent) 60%),
-    color-mix(in srgb, color-mix(in srgb, var(--surface) 84%, var(--text)) 45%, transparent);
-  border: 1px solid color-mix(in srgb, var(--text) 16%, transparent);
-  backdrop-filter: blur(14px) saturate(1.8);
-  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--text) 8%, transparent), 0 18px 40px #0008; }
+  background: color-mix(in srgb, var(--surface) 68%, transparent);
+  border: 1px solid color-mix(in srgb, var(--text) 12%, transparent);
+  backdrop-filter: blur(16px) saturate(1.6);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--text) 6%, transparent), 0 18px 40px #000a; }
 /* Sin soporte de desenfoque: fondo casi opaco para que no se transparente */
 @supports not (backdrop-filter: blur(1px)) {
-  .dock { background: color-mix(in srgb, color-mix(in srgb, var(--surface) 90%, var(--text)) 96%, transparent); }
+  .dock { background: color-mix(in srgb, var(--surface) 96%, transparent); }
 }
 .dock a { width: 64px; height: 52px; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px; color: var(--soft); transition: background .2s, color .2s; }
 .dock a:hover { color: var(--text); background: color-mix(in srgb, var(--text) 6%, transparent); }
